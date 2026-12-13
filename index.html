@@ -472,6 +472,22 @@
       color: #4fc3f7;
       border-color: #4fc3f7;
     }
+    .delete-mini-btn {
+      background: #1e222b;
+      color: #f87171;
+      border: 1px solid #3f2830;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .delete-mini-btn:hover {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #f87171;
+      color: #fca5a5;
+    }
     .bubble-wrap.is-self .bubble {
       border-top-left-radius: 16px;
       border-top-right-radius: 4px;
@@ -854,6 +870,9 @@
       font-size: 12px;
       font-weight: 700;
       color: #d1d5db;
+    }
+    .dream-author .delete-mini-btn {
+      margin-left: auto;
     }
     .dream-desc {
       font-size: 14px;
@@ -2289,6 +2308,16 @@
         bubbleRow.appendChild(bubble);
         bubbleRow.appendChild(copyBtn);
 
+        if (item.author === currentUser && item.id) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-mini-btn";
+          delBtn.textContent = "Delete";
+          delBtn.title = "Delete your message";
+          delBtn.addEventListener("click", () => deleteBoardMessage(item.id));
+          bubbleRow.appendChild(delBtn);
+        }
+
         wrap.appendChild(meta);
         wrap.appendChild(bubbleRow);
         feedEl.appendChild(wrap);
@@ -2347,6 +2376,33 @@
       inputEl.value = "";
       clearBanner("boardStatus");
       renderBoard(true);
+    }
+
+    async function deleteBoardMessage(messageId) {
+      if (!currentUser || !messageId) return;
+      if (!confirm("Delete this message?")) return;
+
+      if (hasBackend()) {
+        showBanner("boardStatus", "info", "Deleting message...");
+        try {
+          const data = await callBackendPost({ action: "deleteMessage", id: messageId, author: currentUser });
+          if (data && data.ok) {
+            clearBanner("boardStatus");
+            applyBackendState(data);
+            renderBoard(false);
+            return;
+          }
+          showBanner("boardStatus", "error", (data && data.error) || "Could not delete message.");
+        } catch (err) {
+          showBanner("boardStatus", "error", "Network error while deleting message.");
+        }
+        return;
+      }
+
+      boardMessages = boardMessages.filter(m => !(m.id === messageId && m.author === currentUser));
+      safeSaveJSON(STORAGE_KEYS.MESSAGES, boardMessages);
+      clearBanner("boardStatus");
+      renderBoard(false);
     }
 
     // ===================== SELECT YOUR COLOR =====================
@@ -2981,6 +3037,15 @@
         dot.style.backgroundColor = userColors[dream.author] || DEFAULT_COLORS[dream.author] || "#7c3aed";
         authorRow.appendChild(dot);
         authorRow.appendChild(document.createTextNode(dream.author + "'s Dream"));
+        if (dream.author === currentUser && dream.id) {
+          const delDreamBtn = document.createElement("button");
+          delDreamBtn.type = "button";
+          delDreamBtn.className = "delete-mini-btn";
+          delDreamBtn.textContent = "Delete";
+          delDreamBtn.title = "Delete your dream";
+          delDreamBtn.addEventListener("click", () => deleteDream(dream.id));
+          authorRow.appendChild(delDreamBtn);
+        }
 
         const descEl = document.createElement("div");
         descEl.className = "dream-desc";
@@ -2992,6 +3057,33 @@
         card.appendChild(body);
         wall.appendChild(card);
       });
+    }
+
+    async function deleteDream(dreamId) {
+      if (!currentUser || !dreamId) return;
+      if (!confirm("Delete this dream from the wall?")) return;
+
+      if (hasBackend()) {
+        showBanner("dreamStatusBanner", "info", "Deleting dream...");
+        try {
+          const data = await callBackendPost({ action: "deleteDream", id: dreamId, author: currentUser });
+          if (data && data.ok) {
+            applyBackendState(data);
+            renderDreams();
+            showBanner("dreamStatusBanner", "success", "Dream removed.");
+            return;
+          }
+          showBanner("dreamStatusBanner", "error", (data && data.error) || "Could not delete dream.");
+        } catch (err) {
+          showBanner("dreamStatusBanner", "error", "Network error deleting dream.");
+        }
+        return;
+      }
+
+      familyDreams = familyDreams.filter(d => !(d.id === dreamId && d.author === currentUser));
+      safeSaveJSON(STORAGE_KEYS.DREAMS, familyDreams);
+      renderDreams();
+      showBanner("dreamStatusBanner", "success", "Dream removed.");
     }
 
     // ===================== STANDALONE 1-TO-1 BMONIAN CODEC =====================
