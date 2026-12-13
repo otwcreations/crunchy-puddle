@@ -1254,6 +1254,8 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       background: #1e293b;
+      border: none;
+      padding: 0;
       border-radius: 3px;
       display: flex;
       align-items: center;
@@ -4266,7 +4268,7 @@
       if (pgInput && (document.activeElement === pgInput || pgInput.value.trim().length > 0)) {
         return;
       }
-      if ((gameUiTemp.placed && gameUiTemp.placed.length > 0) || gameUiTemp.pendingWild) {
+      if ((gameUiTemp.placed && gameUiTemp.placed.length > 0) || gameUiTemp.pendingWild || (gameUiTemp.rackIdx !== null && gameUiTemp.rackIdx !== undefined)) {
         return;
       }
 
@@ -4593,7 +4595,8 @@
       grid.className = "scrabble-grid";
       for (let r = 0; r < 11; r++) {
         for (let c = 0; c < 11; c++) {
-          const cell = document.createElement("div");
+          const cell = document.createElement("button");
+          cell.type = "button";
           const isTW = (r === 0 || r === 10 || r === 5) && (c === 0 || c === 10 || c === 5);
           const isDL = !isTW && ((r + c) % 4 === 0);
           const placedNow = gameUiTemp.placed.find(x => x.r === r && x.c === c);
@@ -4601,8 +4604,13 @@
           cell.className = "scr-cell" + (letter ? " placed" : isTW ? " tw" : isDL ? " dl" : "") + (placedNow && placedNow.isWild ? " wild" : "");
           cell.textContent = letter || (isTW ? "TW" : isDL ? "DL" : "");
 
-          if (canAct && !st.board[r][c] && !placedNow) {
+          if (canAct && !st.board[r][c]) {
             cell.addEventListener("click", () => {
+              if (placedNow) {
+                gameUiTemp.placed = gameUiTemp.placed.filter(x => !(x.r === r && x.c === c));
+                renderActiveGameArena();
+                return;
+              }
               if (gameUiTemp.rackIdx === undefined || gameUiTemp.rackIdx === null) return;
               const rack = st.racks[currentUser] || [];
               const ch = rack[gameUiTemp.rackIdx];
@@ -4643,7 +4651,17 @@
           });
           kbd.appendChild(b);
         });
+        const cancelWild = document.createElement("button");
+        cancelWild.type = "button";
+        cancelWild.className = "bmo-btn bmo-btn-muted";
+        cancelWild.style.marginTop = "8px";
+        cancelWild.textContent = "Cancel";
+        cancelWild.addEventListener("click", () => {
+          gameUiTemp.pendingWild = null;
+          renderActiveGameArena();
+        });
         picker.appendChild(kbd);
+        picker.appendChild(cancelWild);
         el.appendChild(picker);
       }
 
@@ -4655,12 +4673,14 @@
       rackEl.className = "scr-rack";
       myRack.forEach((ch, idx) => {
         const isUsed = usedIndices.has(idx);
-        const tile = document.createElement("div");
+        const tile = document.createElement("button");
+        tile.type = "button";
         tile.className = "scr-tile" + (gameUiTemp.rackIdx === idx ? " selected" : "") + (isUsed ? " used" : "");
         tile.textContent = ch;
         if (canAct && !isUsed) {
           tile.addEventListener("click", () => {
-            gameUiTemp.rackIdx = idx;
+            gameUiTemp.pendingWild = null;
+            gameUiTemp.rackIdx = (gameUiTemp.rackIdx === idx) ? null : idx;
             renderActiveGameArena();
           });
         }
