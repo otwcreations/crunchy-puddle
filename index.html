@@ -276,6 +276,7 @@
       border: 1px solid #2e3442;
       border-radius: 12px;
       padding: 16px;
+      min-width: 0;
     }
     .card-label {
       font-size: 11px;
@@ -1001,7 +1002,7 @@
     /* Games Page */
     .games-layout {
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 320px minmax(0, 1fr);
       gap: 18px;
       align-items: start;
     }
@@ -1266,26 +1267,34 @@
     .scr-cell.dl { background: #1e3a8a; color: #bfdbfe; font-size: clamp(8px, 2.2vw, 10px); }
     .scr-cell.placed { background: #fef3c7; color: #111827; font-size: clamp(11px, 3vw, 15px); }
     .scr-rack {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 5px;
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 4px;
       width: 100%;
-      max-width: 350px;
+      max-width: 340px;
       margin: 10px auto;
     }
     .scr-tile {
-      width: 100%;
-      aspect-ratio: 38 / 44;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 44px;
+      height: 42px;
       background: #fde68a;
       color: #111827;
       border-radius: 6px;
       font-weight: 800;
-      font-size: clamp(14px, 4vw, 17px);
+      font-size: clamp(14px, 4.2vw, 18px);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       border: 2px solid transparent;
+    }
+    @media (max-width: 640px) {
+      .scrabble-grid { max-width: 310px; padding: 3px; gap: 1px; }
+      .scr-rack { max-width: 310px; gap: 3px; }
+      .scr-tile { height: 38px; }
     }
     .scr-tile.selected { border-color: #4fc3f7; transform: translateY(-3px); }
 
@@ -1422,7 +1431,13 @@
       .polls-layout,
       .two-col-grid,
       .dream-composer {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .main-content {
+        padding: 12px 10px 24px;
+      }
+      .card {
+        padding: 12px;
       }
       .board-card {
         min-height: 440px;
