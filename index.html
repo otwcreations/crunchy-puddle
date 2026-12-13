@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>The Totally Amazing Family Messageboard</title>
+  <title>The Totally Amazing Family Message Board</title>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -483,6 +483,8 @@
         </div>
       </section>
 
+      <!-- Right Column: Arduino Messenger + BMOnian Translator -->
+      <div class="side-stack">
         <section class="card">
           <div class="card-label">BMOnian Translator (Badlands)</div>
           <div>
@@ -565,9 +567,7 @@
   </main>
 
   <script>
-    // ===================== ARDUINO TALKBACK CONFIG =====================
-    const MSG_TALKBACK_ID  = "58554";
-    const MSG_TALKBACK_KEY = "NBNAMBLAE861C017";
+    // ===================== EMAIL RESET CONFIG =====================
     const DAD_RESET_EMAIL  = "tcrossmoline@gmail.com";
 
     // ===================== FAMILY USERS & DEFAULT COLORS =====================
@@ -701,30 +701,29 @@
 
     function decodeFromBmonianAuto(encodedInput) {
       const chars = Array.from(encodedInput || "");
-      const hasGlyphs = chars.some(ch => ALL_SYMS.has(ch));
+      let foundSymbols = false;
+      let foundLetters = false;
       let out = "";
 
       for (const ch of chars) {
-        if (hasGlyphs) {
-          if (SYM_TO_PLAIN[ch]) {
-            out += SYM_TO_PLAIN[ch];
-          } else {
-            out += ch;
-          }
+        if (SYM_TO_PLAIN[ch]) {
+          out += SYM_TO_PLAIN[ch];
+          foundSymbols = true;
+        } else if (LETTER_TO_PLAIN[ch]) {
+          out += LETTER_TO_PLAIN[ch];
+          foundLetters = true;
+        } else if (LETTER_TO_PLAIN[ch.toUpperCase()] && ch !== "e") {
+          out += LETTER_TO_PLAIN[ch.toUpperCase()];
+          foundLetters = true;
         } else {
-          if (LETTER_TO_PLAIN[ch]) {
-            out += LETTER_TO_PLAIN[ch];
-          } else if (LETTER_TO_PLAIN[ch.toUpperCase()] && ch !== "e") {
-            out += LETTER_TO_PLAIN[ch.toUpperCase()];
-          } else {
-            out += ch.toUpperCase();
-          }
+          out += ch.toUpperCase();
         }
       }
 
       const cleaned = out.trim();
       return {
-        detectedSymbols: hasGlyphs,
+        detectedSymbols: foundSymbols,
+        detectedLetters: foundLetters,
         text: cleaned.length > 0 ? cleaned : "EMPTY"
       };
     }
@@ -739,43 +738,16 @@
       const pasted = document.getElementById("bmoPasteIn").value;
       const res = decodeFromBmonianAuto(pasted);
       document.getElementById("bmoDecodedWrap").style.display = "block";
-      document.getElementById("bmoDecodedLabel").textContent =
-        "Decoded (" + (res.detectedSymbols ? "Auto-Detected Symbols" : "Auto-Detected Letters") + ")";
-      document.getElementById("bmoDecodedOut").textContent = res.text;
-    }
-
-    // ===================== ARDUINO MESSENGER =====================
-    function sendPublicMsg() {
-      const inputEl  = document.getElementById("msgInput");
-      const statusEl = document.getElementById("msgStatus");
-      const text     = inputEl.value.trim();
-
-      if (!text) {
-        statusEl.style.color = "#f87171";
-        statusEl.textContent = "Please type a message first.";
-        return;
+      let modeLabel = "Auto-Detected";
+      if (res.detectedSymbols && res.detectedLetters) {
+        modeLabel = "Auto-Detected Symbols & Letters";
+      } else if (res.detectedSymbols) {
+        modeLabel = "Auto-Detected Symbols";
+      } else if (res.detectedLetters) {
+        modeLabel = "Auto-Detected Letters";
       }
-
-      statusEl.style.color = "#93c5fd";
-      statusEl.textContent = "Sending message to Arduino...";
-
-      const targetUrl = "https://api.thingspeak.com/talkbacks/" + MSG_TALKBACK_ID + "/commands";
-      const payload = "api_key=" + encodeURIComponent(MSG_TALKBACK_KEY) +
-                      "&command_string=" + encodeURIComponent("MSG:" + text);
-
-      fetch(targetUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: payload
-      }).then(() => {
-        inputEl.value = "";
-        statusEl.style.color = "#4ade80";
-        statusEl.textContent = 'Sent! "' + text + '" will display on the Arduino within 30s.';
-      }).catch(err => {
-        statusEl.style.color = "#f87171";
-        statusEl.textContent = "Send failed: " + err;
-      });
+      document.getElementById("bmoDecodedLabel").textContent = "Decoded (" + modeLabel + ")";
+      document.getElementById("bmoDecodedOut").textContent = res.text;
     }
 
     // ===================== MESSAGE BOARD =====================
