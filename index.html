@@ -3762,6 +3762,9 @@
         ? " (" + currentUser + ")"
         : " (" + players.join(" vs ") + ")";
 
+      if (state && typeof state === "object" && !Array.isArray(state.allPlayers)) {
+        state.allPlayers = players.slice();
+      }
       const newGame = {
         id: "gm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         type: type,
@@ -3843,9 +3846,73 @@
 
     let postGameWallVisibleCount = 15;
 
-    function renderPostGameWall() {
+    function getGameParticipants(game) {
+      if (!game) return [];
+      const set = new Set();
+      if (game.state && Array.isArray(game.state.allPlayers)) {
+        game.state.allPlayers.forEach(p => { if (p) set.add(p); });
+      }
+      if (Array.isArray(game.players)) {
+        game.players.forEach(p => { if (p) set.add(p); });
+      }
+      if (game.state && Array.isArray(game.state.players)) {
+        game.state.players.forEach(p => { if (p) set.add(p); });
+      }
+      if (game.winner && FAMILY_USERS.includes(game.winner)) {
+        set.add(game.winner);
+      }
+      return Array.from(set);
+    }
+
+    function getPendingPostGamePromptGame() {
+      if (!currentUser) return null;
+      return familyGames.find(g => {
+        if (g.status !== "done") return false;
+        const parts = getGameParticipants(g);
+        return parts.includes(currentUser) && !hasSubmittedOrSkippedPostGame(g.id);
+      }) || null;
+    }
+
+    async function deletePostGameMessage(entry) {
+      if (!currentUser || !entry || !entry.id) return;
+      if (!confirm("Delete your post-game message?")) return;
+
+      if (hasBackend()) {
+        try {
+          const data = await callBackendPost({
+            action: "deletePostGameMessage",
+            id: entry.id,
+            author: currentUser,
+            text: entry.text || ""
+          });
+          if (data && data.ok) {
+            applyBackendState(data);
+            renderPostGameWall(true);
+            return;
+          }
+          alert((data && data.error) || "Could not delete post-game message.");
+        } catch (err) {
+          alert("Network error deleting post-game message.");
+        }
+        return;
+      }
+
+      postGameMessages = postGameMessages.filter(m => !(m.id === entry.id && m.author === currentUser));
+      safeSaveJSON(STORAGE_KEYS.POSTGAMES, postGameMessages);
+      renderPostGameWall(true);
+    }
+
+    function renderPostGameWall(forceRedraw) {
       const wallEl = document.getElementById("postGameWallList");
       if (!wallEl) return;
+
+      const sig = JSON.stringify(postGameMessages.map(m => [m.id, m.gameId, m.author, m.text, m.imageUrl])) +
+        "::" + postGameWallVisibleCount + "::" + (currentUser || "") +
+        "::" + JSON.stringify(Object.keys(userColors).map(k => userColors[k]));
+      if (!forceRedraw && wallEl.dataset.renderSig === sig) {
+        return;
+      }
+      wallEl.dataset.renderSig = sig;
       wallEl.innerHTML = "";
 
       if (postGameMessages.length === 0) {
@@ -3853,11 +3920,39 @@
         return;
       }
 
-      const slice = postGameMessages.slice(0, postGameWallVisibleCount);
-      slice.forEach((entry, idx) => {
+      // Group messages by gameId so all players for a game share one card
+      const groups = [];
+      const byGameId = {};
+      postGameMessages.forEach(entry => {
+        const gid = entry.gameId || entry.id;
+        if (!byGameId[gid]) {
+          byGameId[gid] = {
+            gameId: gid,
+            gameTitle: entry.gameTitle || "Family Game",
+            winner: entry.winner || "",
+            players: Array.isArray(entry.players) ? entry.players.slice() : [],
+            entries: []
+          };
+          groups.push(byGameId[gid]);
+        }
+        byGameId[gid].entries.push(entry);
+        if (!byGameId[gid].winner && entry.winner) byGameId[gid].winner = entry.winner;
+        if (Array.isArray(entry.players) && entry.players.length > byGameId[gid].players.length) {
+          byGameId[gid].players = entry.players.slice();
+        }
+      });
+
+      const slice = groups.slice(0, postGameWallVisibleCount);
+      slice.forEach((grp, idx) => {
+        const linkedGame = familyGames.find(g => g.id === grp.gameId);
+        const allPlayers = grp.players.length ? grp.players : getGameParticipants(linkedGame);
+        const postedAuthors = new Set(grp.entries.map(e => e.author));
+        const otherPlayers = allPlayers.filter(p => !postedAuthors.has(p));
+
         const card = document.createElement("div");
         card.className = "postgame-card";
-        const c = userColors[entry.author] || DEFAULT_COLORS[entry.author] || "#4fc3f7";
+        const primaryAuthor = grp.winner && userColors[grp.winner] ? grp.winner : (grp.entries[0] && grp.entries[0].author);
+        const c = userColors[primaryAuthor] || DEFAULT_COLORS[primaryAuthor] || "#4fc3f7";
         card.style.borderLeft = "4px solid " + c;
         card.style.background = (idx % 2 === 0)
           ? ("linear-gradient(135deg, #111317 18%, " + c + "55 100%)")
@@ -3870,86 +3965,132 @@
         top.style.flexWrap = "wrap";
         top.style.gap = "8px";
 
-        const left = document.createElement("div");
-        left.style.display = "flex";
-        left.style.alignItems = "center";
-        left.style.gap = "6px";
-        left.style.fontSize = "13px";
-        left.style.fontWeight = "700";
+        const titleEl = document.createElement("div");
+        titleEl.style.fontSize = "14px";
+        titleEl.style.fontWeight = "800";
+        titleEl.style.color = "#f9fafb";
+        titleEl.textContent = grp.gameTitle;
 
-        const dot = document.createElement("span");
-        dot.className = "bubble-dot";
-        dot.style.backgroundColor = c;
-        left.appendChild(dot);
-        left.appendChild(document.createTextNode(entry.author + " • " + (entry.gameTitle || "Family Game")));
+        const metaRight = document.createElement("div");
+        metaRight.style.fontSize = "11px";
+        metaRight.style.color = "#d1d5db";
+        metaRight.textContent = (grp.winner ? "Winner: " + grp.winner + " • " : "") + formatTime(grp.entries[0].createdAt);
 
-        const right = document.createElement("div");
-        right.style.fontSize = "11px";
-        right.style.color = "#d1d5db";
-        right.textContent = (entry.winner ? "Winner: " + entry.winner + " • " : "") + formatTime(entry.createdAt);
-
-        top.appendChild(left);
-        top.appendChild(right);
+        top.appendChild(titleEl);
+        top.appendChild(metaRight);
         card.appendChild(top);
 
-        if (entry.text) {
-          const msgDiv = document.createElement("div");
-          msgDiv.style.fontSize = "14px";
-          msgDiv.style.lineHeight = "1.5";
-          msgDiv.style.color = "#f9fafb";
-          msgDiv.style.wordBreak = "break-word";
-          const isLong = entry.text.length > 240;
-          let expanded = false;
-          renderTextWithLinks(msgDiv, isLong ? (entry.text.slice(0, 240) + "...") : entry.text);
-          card.appendChild(msgDiv);
-          if (isLong) {
-            const toggleBtn = document.createElement("button");
-            toggleBtn.type = "button";
-            toggleBtn.className = "copy-mini-btn";
-            toggleBtn.style.alignSelf = "flex-start";
-            toggleBtn.textContent = "View more...";
-            toggleBtn.addEventListener("click", () => {
-              expanded = !expanded;
-              renderTextWithLinks(msgDiv, expanded ? entry.text : (entry.text.slice(0, 240) + "..."));
-              toggleBtn.textContent = expanded ? "Show less" : "View more...";
-            });
-            card.appendChild(toggleBtn);
-          }
+        if (otherPlayers.length > 0) {
+          const oppLine = document.createElement("div");
+          oppLine.style.fontSize = "11px";
+          oppLine.style.color = "#cbd5e1";
+          oppLine.textContent = "Other players (skipped / pending): " + otherPlayers.join(", ");
+          card.appendChild(oppLine);
         }
 
-        if (entry.imageUrl) {
-          const img = document.createElement("img");
-          img.className = "postgame-card-img";
-          img.alt = entry.text || "Post-game image";
-          img.loading = "lazy";
-          img.referrerPolicy = "no-referrer";
-          const primary = normalizeDriveImg(entry.imageUrl);
-          const m = String(entry.imageUrl).match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]+)/);
-          const backup = (m && m[1]) ? ("https://lh3.googleusercontent.com/d/" + m[1] + "=w1000") : "";
-          let tried = false;
-          img.src = primary;
-          img.addEventListener("error", () => {
-            if (!tried && backup && img.src !== backup) {
-              tried = true;
-              img.src = backup;
-            } else {
-              img.style.display = "none";
+        grp.entries.slice().reverse().forEach(entry => {
+          const itemBox = document.createElement("div");
+          itemBox.style.background = "rgba(17, 19, 23, 0.55)";
+          itemBox.style.border = "1px solid rgba(255, 255, 255, 0.1)";
+          itemBox.style.borderRadius = "10px";
+          itemBox.style.padding = "10px 12px";
+          itemBox.style.display = "flex";
+          itemBox.style.flexDirection = "column";
+          itemBox.style.gap = "6px";
+
+          const itemHdr = document.createElement("div");
+          itemHdr.style.display = "flex";
+          itemHdr.style.alignItems = "center";
+          itemHdr.style.gap = "6px";
+          itemHdr.style.fontSize = "12px";
+          itemHdr.style.fontWeight = "700";
+
+          const ec = userColors[entry.author] || DEFAULT_COLORS[entry.author] || "#4fc3f7";
+          const dot = document.createElement("span");
+          dot.className = "bubble-dot";
+          dot.style.backgroundColor = ec;
+          itemHdr.appendChild(dot);
+          itemHdr.appendChild(document.createTextNode(entry.author));
+
+          const ts = document.createElement("span");
+          ts.style.fontWeight = "400";
+          ts.style.color = "#9ca3af";
+          ts.textContent = "• " + formatTime(entry.createdAt);
+          itemHdr.appendChild(ts);
+
+          if (entry.author === currentUser && entry.id) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "delete-mini-btn";
+            delBtn.style.marginLeft = "auto";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => deletePostGameMessage(entry));
+            itemHdr.appendChild(delBtn);
+          }
+
+          itemBox.appendChild(itemHdr);
+
+          if (entry.text) {
+            const msgDiv = document.createElement("div");
+            msgDiv.style.fontSize = "14px";
+            msgDiv.style.lineHeight = "1.5";
+            msgDiv.style.color = "#f9fafb";
+            msgDiv.style.wordBreak = "break-word";
+            const isLong = entry.text.length > 240;
+            let expanded = false;
+            renderTextWithLinks(msgDiv, isLong ? (entry.text.slice(0, 240) + "...") : entry.text);
+            itemBox.appendChild(msgDiv);
+            if (isLong) {
+              const toggleBtn = document.createElement("button");
+              toggleBtn.type = "button";
+              toggleBtn.className = "copy-mini-btn";
+              toggleBtn.style.alignSelf = "flex-start";
+              toggleBtn.textContent = "View more...";
+              toggleBtn.addEventListener("click", () => {
+                expanded = !expanded;
+                renderTextWithLinks(msgDiv, expanded ? entry.text : (entry.text.slice(0, 240) + "..."));
+                toggleBtn.textContent = expanded ? "Show less" : "View more...";
+              });
+              itemBox.appendChild(toggleBtn);
             }
-          });
-          card.appendChild(img);
-        }
+          }
+
+          if (entry.imageUrl) {
+            const img = document.createElement("img");
+            img.className = "postgame-card-img";
+            img.alt = entry.text || "Post-game image";
+            img.loading = "lazy";
+            img.referrerPolicy = "no-referrer";
+            const primary = normalizeDriveImg(entry.imageUrl);
+            const m = String(entry.imageUrl).match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]+)/);
+            const backup = (m && m[1]) ? ("https://lh3.googleusercontent.com/d/" + m[1] + "=w1000") : "";
+            let tried = false;
+            img.src = primary;
+            img.addEventListener("error", () => {
+              if (!tried && backup && img.src !== backup) {
+                tried = true;
+                img.src = backup;
+              } else {
+                img.style.display = "none";
+              }
+            });
+            itemBox.appendChild(img);
+          }
+
+          card.appendChild(itemBox);
+        });
 
         wallEl.appendChild(card);
       });
 
-      if (postGameMessages.length > postGameWallVisibleCount) {
+      if (groups.length > postGameWallVisibleCount) {
         const moreBtn = document.createElement("button");
         moreBtn.type = "button";
         moreBtn.className = "bmo-btn bmo-btn-muted";
-        moreBtn.textContent = "View more... (" + (postGameMessages.length - postGameWallVisibleCount) + " more)";
+        moreBtn.textContent = "View more... (" + (groups.length - postGameWallVisibleCount) + " more)";
         moreBtn.addEventListener("click", () => {
           postGameWallVisibleCount += 15;
-          renderPostGameWall();
+          renderPostGameWall(true);
         });
         wallEl.appendChild(moreBtn);
       }
@@ -3960,6 +4101,9 @@
       if (!confirm("Leave this game? If only 1 player remains, the game will end.")) return;
 
       const players = Array.isArray(game.players) ? game.players.slice() : [];
+      if (game.state && !Array.isArray(game.state.allPlayers)) {
+        game.state.allPlayers = players.slice();
+      }
       const idx = players.indexOf(currentUser);
       if (idx !== -1) players.splice(idx, 1);
       game.players = players;
@@ -4015,6 +4159,7 @@
         text: visibleText,
         aiPrompt: bracketHints.length ? bracketHints.join(", ") : "",
         winner: game.winner || "",
+        players: getGameParticipants(game),
         imageUrl: "",
         createdAt: new Date().toISOString()
       };
@@ -4098,10 +4243,17 @@
 
       let game = familyGames.find(g => g.id === activeGameId);
       if (game && game.status === "done") {
-        const isParticipant = (Array.isArray(game.players) && game.players.includes(currentUser)) || game.winner === currentUser;
-        if (!isParticipant || hasSubmittedOrSkippedPostGame(game.id)) {
+        const parts = getGameParticipants(game);
+        if (!parts.includes(currentUser) || hasSubmittedOrSkippedPostGame(game.id)) {
           activeGameId = null;
           game = null;
+        }
+      }
+      if (!game) {
+        const pendingPg = getPendingPostGamePromptGame();
+        if (pendingPg) {
+          activeGameId = pendingPg.id;
+          game = pendingPg;
         }
       }
       if (!game) {
@@ -4134,7 +4286,7 @@
       }
       arena.appendChild(header);
 
-      const isParticipant = (Array.isArray(game.players) && game.players.includes(currentUser)) || game.winner === currentUser;
+      const isParticipant = getGameParticipants(game).includes(currentUser);
       if (game.status === "done" && isParticipant && !hasSubmittedOrSkippedPostGame(game.id)) {
         const pgCard = document.createElement("div");
         pgCard.className = "postgame-prompt-card";
