@@ -1830,7 +1830,7 @@
             <div id="gameCreateStatus" class="status-banner"></div>
 
             <hr class="bmo-divider">
-            <div class="card-label">Active &amp; Recent Games</div>
+            <div class="card-label">Active Games</div>
             <div id="gamesLobbyList" class="game-lobby-list"></div>
           </div>
 
@@ -4024,6 +4024,9 @@
         try {
           const data = await callBackendPost({ action: "addPostGameMessage", postGame: entry });
           if (data && data.ok) {
+            const inp = document.getElementById("postGameMsgInput");
+            if (inp) inp.value = "";
+            activeGameId = null;
             applyBackendState(data);
             renderGamesPage();
             switchGamesSubTab("wall");
@@ -4038,6 +4041,9 @@
 
       postGameMessages.unshift(entry);
       safeSaveJSON(STORAGE_KEYS.POSTGAMES, postGameMessages);
+      const inpLocal = document.getElementById("postGameMsgInput");
+      if (inpLocal) inpLocal.value = "";
+      activeGameId = null;
       renderGamesPage();
       switchGamesSubTab("wall");
     }
@@ -4055,11 +4061,12 @@
         turnBadge.style.display = "none";
       }
 
+      const activeGamesList = familyGames.filter(g => g.status === "active");
       lobby.innerHTML = "";
-      if (familyGames.length === 0) {
-        lobby.innerHTML = '<div style="font-size:12px;color:#6b7280;">No games yet. Start one above!</div>';
+      if (activeGamesList.length === 0) {
+        lobby.innerHTML = '<div style="font-size:12px;color:#6b7280;">No active games. Start one above!</div>';
       } else {
-        familyGames.forEach(g => {
+        activeGamesList.forEach(g => {
           const item = document.createElement("div");
           const isMyTurn = g.status === "active" && (g.turn === currentUser || g.turn === "Anyone");
           item.className = "game-lobby-item" + (g.id === activeGameId ? " active" : "") + (isMyTurn ? " is-my-turn" : "");
@@ -4084,7 +4091,19 @@
 
     function renderActiveGameArena() {
       const arena = document.getElementById("activeGameArena");
-      const game = familyGames.find(g => g.id === activeGameId);
+      const pgInput = document.getElementById("postGameMsgInput");
+      if (pgInput && (document.activeElement === pgInput || pgInput.value.trim().length > 0)) {
+        return;
+      }
+
+      let game = familyGames.find(g => g.id === activeGameId);
+      if (game && game.status === "done") {
+        const isParticipant = (Array.isArray(game.players) && game.players.includes(currentUser)) || game.winner === currentUser;
+        if (!isParticipant || hasSubmittedOrSkippedPostGame(game.id)) {
+          activeGameId = null;
+          game = null;
+        }
+      }
       if (!game) {
         arena.innerHTML = '<div class="card-label">Game Table</div><div style="font-size:13px;color:#9ca3af;">Select a game on the left or start a new one to play!</div>';
         return;
@@ -4131,6 +4150,9 @@
         pgCard.querySelector("#postGameSkipBtn").addEventListener("click", () => {
           skippedPostGames[game.id + "::" + currentUser] = true;
           safeSaveJSON(STORAGE_KEYS.PGSKIP, skippedPostGames);
+          const inp = document.getElementById("postGameMsgInput");
+          if (inp) inp.value = "";
+          activeGameId = null;
           renderActiveGameArena();
         });
       }
