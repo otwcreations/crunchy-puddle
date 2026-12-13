@@ -17,6 +17,12 @@
       flex-direction: column;
     }
 
+    a {
+      color: inherit;
+      text-decoration: underline;
+      word-break: break-word;
+    }
+
     header {
       background: #181b20;
       border-bottom: 1px solid #2b303b;
@@ -26,6 +32,25 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-toggle-btn {
+      display: none;
+      background: #1e222b;
+      border: 1px solid #353c4a;
+      color: #4fc3f7;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .title {
       font-size: 18px;
@@ -70,15 +95,139 @@
       border-color: #f87171;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 18px 16px 32px;
+    /* App Shell with Side Menu */
+    .app-shell {
+      display: none;
+      flex: 1;
+      min-height: calc(100vh - 54px);
+    }
+
+    .side-nav {
+      width: 225px;
+      background: #16191f;
+      border-right: 1px solid #2b303b;
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #6b7280;
+      padding: 4px 10px 8px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: #1e222b;
+      color: #ffffff;
+    }
+    .nav-btn.active {
+      background: #1e293b;
+      border-color: #4fc3f7;
+      color: #4fc3f7;
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 1px 7px;
+      display: none;
+    }
+
+    .main-content {
       flex: 1;
+      min-width: 0;
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-section {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+    .page-section.active {
+      display: flex;
+    }
+
+    /* Event Alert Banner at top when logged in */
+    .event-alert-bar {
+      display: none;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(79, 195, 247, 0.14));
+      border: 1px solid #f59e0b;
+      border-radius: 12px;
+      padding: 12px 16px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .event-alert-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .event-alert-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(17, 19, 23, 0.65);
+      border: 1px solid #353c4a;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .event-alert-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .mini-link-btn {
+      background: #2980b9;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-dismiss-btn {
+      background: #2b303b;
+      color: #d1d5db;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     /* Centered Auth / Login Window */
@@ -122,26 +271,12 @@
       margin-top: 0;
     }
 
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .side-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
     .card {
       background: #1e222b;
       border: 1px solid #2e3442;
       border-radius: 12px;
       padding: 16px;
     }
-
     .card-label {
       font-size: 11px;
       font-weight: 700;
@@ -150,7 +285,6 @@
       color: #4fc3f7;
       margin-bottom: 8px;
     }
-
     .msg-desc {
       font-size: 12px;
       color: #9ca3af;
@@ -159,6 +293,8 @@
 
     input[type="text"],
     input[type="password"],
+    input[type="date"],
+    input[type="time"],
     select,
     textarea {
       width: 100%;
@@ -171,10 +307,7 @@
       font-family: inherit;
       outline: none;
     }
-    input[type="text"]:focus,
-    input[type="password"]:focus,
-    select:focus,
-    textarea:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: #4fc3f7;
     }
     textarea {
@@ -216,6 +349,7 @@
     .bmo-btn-blue { background: #2980b9; }
     .bmo-btn-green { background: #38ad6b; }
     .bmo-btn-amber { background: #d97706; }
+    .bmo-btn-purple { background: #7c3aed; }
     .bmo-btn-muted {
       background: #2b303b;
       color: #e5e7eb;
@@ -239,11 +373,18 @@
       margin: 14px 0;
     }
 
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
     /* Message Board (Group Chat) */
     .board-card {
       display: flex;
       flex-direction: column;
-      min-height: 520px;
+      min-height: 500px;
     }
     .board-feed {
       flex: 1;
@@ -419,6 +560,307 @@
       border-color: #ffffff;
       box-shadow: 0 0 0 2px #4fc3f7;
     }
+    .preview-pill {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Calendar Page */
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cal-month-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+    .cal-nav-btn {
+      background: #13161c;
+      border: 1px solid #353c4a;
+      color: #f3f4f6;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-nav-btn:hover {
+      border-color: #4fc3f7;
+    }
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9ca3af;
+      padding-bottom: 6px;
+    }
+    .cal-day {
+      min-height: 68px;
+      background: #13161c;
+      border: 1px solid #2a303c;
+      border-radius: 8px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.12s ease;
+    }
+    .cal-day:hover {
+      border-color: #4fc3f7;
+    }
+    .cal-day.is-selected {
+      border-color: #4fc3f7;
+      box-shadow: 0 0 0 1px #4fc3f7;
+    }
+    .cal-day.is-today {
+      border-color: #38ad6b;
+    }
+    .cal-day.is-empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-day-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d1d5db;
+    }
+    .cal-dot-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .cal-event-pill {
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .event-card {
+      background: #13161c;
+      border: 1px solid #2e3442;
+      border-left: 4px solid #4fc3f7;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .event-card.is-highlighted {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 1px #fbbf24;
+    }
+    .event-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+    .event-card-meta {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 3px;
+    }
+    .event-card-notes {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #13161c;
+      border: 1px solid #353c4a;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Polls Page */
+    .polls-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .poll-choice-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .poll-remove-btn {
+      background: #2b303b;
+      color: #f87171;
+      border: none;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .polls-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .poll-item {
+      background: #13161c;
+      border: 1px solid #2e3442;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .poll-question {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f3f4f6;
+      margin-bottom: 4px;
+    }
+    .poll-meta {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+    .poll-option-btn {
+      width: 100%;
+      text-align: left;
+      background: #1e222b;
+      border: 1px solid #353c4a;
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: #f3f4f6;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 7px;
+      position: relative;
+      overflow: hidden;
+    }
+    .poll-option-btn:hover {
+      border-color: #4fc3f7;
+    }
+    .poll-option-btn.is-voted {
+      border-color: #38ad6b;
+    }
+    .poll-bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: rgba(79, 195, 247, 0.16);
+      z-index: 0;
+      transition: width 0.25s ease;
+    }
+    .poll-option-btn.is-voted .poll-bar-fill {
+      background: rgba(56, 173, 107, 0.25);
+    }
+    .poll-option-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Dream Board Full-Screen Scrollable Wall */
+    .dream-composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .dream-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      min-height: 62vh;
+      max-height: 75vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .dream-card {
+      background: #1e222b;
+      border: 1px solid #2e3442;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dream-img-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background: #13161c;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .dream-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .dream-img-loading {
+      position: absolute;
+      font-size: 12px;
+      color: #9ca3af;
+      padding: 12px;
+      text-align: center;
+    }
+    .dream-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dream-author {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d1d5db;
+    }
+    .dream-desc {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #f3f4f6;
+      word-break: break-word;
+    }
 
     .status-banner {
       margin-top: 10px;
@@ -470,24 +912,328 @@
       flex: 1;
       margin-top: 0;
     }
-    .color-grid {
+    .two-col-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
       align-items: start;
     }
 
-    .preview-pill {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
+    /* Games Page */
+    .games-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .game-lobby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .game-lobby-item {
+      background: #13161c;
+      border: 1px solid #2e3442;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .game-lobby-item:hover, .game-lobby-item.active {
+      border-color: #4fc3f7;
+    }
+    .game-lobby-item.is-my-turn {
+      border-left: 4px solid #38ad6b;
+    }
+    .game-board-grid {
+      display: grid;
+      gap: 2px;
+      background: #0d0f13;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #2e3442;
+      width: fit-content;
+      max-width: 100%;
+      margin: 12px auto;
+    }
+    .board-sq {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 4px;
+    }
+    .board-sq.light { background: #cbd5e1; color: #111827; }
+    .board-sq.dark  { background: #334155; color: #f8fafc; }
+    .board-sq.selected { outline: 3px solid #fbbf24; outline-offset: -3px; }
+    .board-sq.valid-target { box-shadow: inset 0 0 0 3px #38ad6b; }
+    .checker-piece {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      border: 2px solid rgba(255,255,255,0.6);
+    }
+    .checker-piece.red { background: #dc2626; color: #fff; }
+    .checker-piece.black { background: #111827; color: #fbbf24; }
+
+    .bs-grids {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+    }
+    .bs-cell {
+      width: 34px;
+      height: 34px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bs-cell.ship { background: #475569; }
+    .bs-cell.hit { background: #991b1b; }
+    .bs-cell.miss { background: #0f172a; color: #60a5fa; }
+
+    .c4-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 42px);
+      gap: 6px;
+      background: #1d4ed8;
+      padding: 10px;
+      border-radius: 12px;
+      width: fit-content;
+      margin: 12px auto;
+    }
+    .c4-cell {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #111317;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.15);
     }
 
-    @media (max-width: 840px) {
+    .ttt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 82px);
+      gap: 8px;
+      width: fit-content;
+      margin: 14px auto;
+    }
+    .ttt-cell {
+      width: 82px;
+      height: 82px;
+      background: #13161c;
+      border: 1px solid #353c4a;
+      border-radius: 10px;
+      font-size: 36px;
+      font-weight: 700;
+      color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .scrabble-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 32px);
+      gap: 2px;
+      background: #0d0f13;
+      padding: 4px;
+      border-radius: 8px;
+      width: fit-content;
+      margin: 10px auto;
+    }
+    .scr-cell {
+      width: 32px;
+      height: 32px;
+      background: #1e293b;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #94a3b8;
+    }
+    .scr-cell.tw { background: #7f1d1d; color: #fecaca; font-size: 10px; }
+    .scr-cell.dl { background: #1e3a8a; color: #bfdbfe; font-size: 10px; }
+    .scr-cell.placed { background: #fef3c7; color: #111827; font-size: 15px; }
+    .scr-rack {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .scr-tile {
+      width: 38px;
+      height: 42px;
+      background: #fde68a;
+      color: #111827;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .scr-tile.selected { border-color: #4fc3f7; transform: translateY(-3px); }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 32px);
+      gap: 3px;
+      width: fit-content;
+      margin: 10px auto;
+    }
+    .ws-cell {
+      width: 32px;
+      height: 32px;
+      background: #13161c;
+      border: 1px solid #2e3442;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ws-cell.found { background: #166534; color: #dcfce7; border-color: #22c55e; }
+    .ws-cell.selected { background: #1d4ed8; color: #fff; }
+    .ws-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .ws-word-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #13161c;
+      border: 1px solid #353c4a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ws-word-pill.done {
+      text-decoration: line-through;
+      color: #4ade80;
+      border-color: #4ade80;
+    }
+
+    .hm-kbd {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .hm-key {
+      width: 32px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid #353c4a;
+      background: #13161c;
+      color: #f3f4f6;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hm-key:disabled { opacity: 0.35; cursor: default; }
+
+    .mono-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .mono-space {
+      background: #13161c;
+      border: 1px solid #353c4a;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 11px;
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mono-space-name { font-weight: 700; color: #f3f4f6; }
+    .mono-space-sub { font-size: 10px; color: #9ca3af; }
+    .mono-tokens { font-size: 15px; margin-top: 4px; }
+
+    .bj-cards {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 8px 0;
+    }
+    .bj-card {
+      width: 54px;
+      height: 76px;
+      background: #f8fafc;
+      color: #111827;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+    .bj-card.red { color: #dc2626; }
+    .bj-card.back { background: #1e3a8a; color: #93c5fd; }
+
+    @media (max-width: 860px) {
+
+      .menu-toggle-btn {
+        display: inline-block;
+      }
+      .app-shell {
+        flex-direction: column;
+      }
+      .side-nav {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #2b303b;
+        display: none;
+      }
+      .side-nav.open {
+        display: flex;
+      }
       .main-grid,
-      .color-grid {
+      .games-layout,
+      .calendar-layout,
+      .polls-layout,
+      .two-col-grid,
+      .dream-composer {
         grid-template-columns: 1fr;
       }
       .board-card {
@@ -498,7 +1244,10 @@
 </head>
 <body>
   <header>
-    <div class="title">The Totally Amazing Family Message Board</div>
+    <div class="header-left">
+      <button type="button" id="menuToggleBtn" class="menu-toggle-btn" onclick="toggleSideNav()" aria-label="Toggle Menu">&#9776;</button>
+      <div class="title">The Totally Amazing Family Message Board</div>
+    </div>
     <div class="header-right">
       <span id="headerUserPill" class="user-pill"></span>
       <button type="button" id="logoutBtn" class="logout-btn" onclick="logoutUser()">Log Out</button>
@@ -512,7 +1261,7 @@
     <p id="adminResetDesc" class="msg-desc" style="color:#fde68a;">
       Enter a new 4–6 digit numeric PIN for the requested family member.
     </p>
-    <div class="color-grid">
+    <div class="two-col-grid">
       <div>
         <label class="field-label" for="adminResetNewPin">New PIN (4–6 digits)</label>
         <input type="password" id="adminResetNewPin" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="4–6 digits..." oninput="sanitizePinInput(this)" />
@@ -623,92 +1372,278 @@
     </div>
   </section>
 
-  <!-- Main Logged-In Dashboard -->
-  <main id="appDashboard" class="container" style="display:none;">
-    <div class="main-grid">
-      <!-- Message Board -->
-      <section class="card board-card">
-        <div class="card-label">Family Message Board</div>
-        <p class="msg-desc">Post a message to the group board. Messages stay synced and remember your bubble color.</p>
+  <!-- Main Logged-In App Shell -->
+  <div id="appShell" class="app-shell">
+    <nav id="sideNav" class="side-nav" aria-label="Page Navigation">
+      <div class="nav-heading">Pages</div>
+      <button type="button" class="nav-btn active" data-page="board" onclick="switchPage('board')">
+        <span>&#128172; Message Board</span>
+      </button>
+      <button type="button" class="nav-btn" data-page="calendar" onclick="switchPage('calendar')">
+        <span>&#128197; Calendar</span>
+        <span id="calAlertBadge" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-page="polls" onclick="switchPage('polls')">
+        <span>&#128202; Polls</span>
+      </button>
+      <button type="button" class="nav-btn" data-page="dreams" onclick="switchPage('dreams')">
+        <span>&#10024; Dream Board</span>
+      </button>
+      <button type="button" class="nav-btn" data-page="games" onclick="switchPage('games')">
+        <span>&#127918; Games</span>
+        <span id="gamesTurnBadge" class="nav-badge">0</span>
+      </button>
+    </nav>
 
-        <div id="boardFeed" class="board-feed" aria-live="polite"></div>
+    <main class="main-content">
+      <!-- Login Event Alerts Prompt -->
+      <div id="eventAlertBar" class="event-alert-bar"></div>
 
-        <div class="board-composer">
-          <div class="posting-as-bar">
-            <span>Posting as:</span>
-            <span id="postingAsBadge" class="posting-badge"></span>
+      <!-- PAGE 1: MESSAGE BOARD + BMO'S NATIVE LANGUAGE + SELECT YOUR COLOR -->
+      <section id="page-board" class="page-section active">
+        <div class="main-grid">
+          <div class="card board-card">
+          <div class="card-label">Family Message Board</div>
+          <p class="msg-desc">Post a message or link to the group board. Scrollable up to 150 messages.</p>
+
+          <div id="boardFeed" class="board-feed" aria-live="polite"></div>
+
+          <div class="board-composer">
+            <div class="posting-as-bar">
+              <span>Posting as:</span>
+              <span id="postingAsBadge" class="posting-badge"></span>
+            </div>
+
+            <div>
+              <label class="field-label" for="boardMsgInput">Message (links allowed)</label>
+              <textarea id="boardMsgInput" maxlength="500" placeholder="Write a message or paste a link..." onkeydown="handleBoardKeydown(event)"></textarea>
+            </div>
+
+            <div class="composer-footer">
+              <span class="composer-hint">Press Post (or Ctrl+Enter) to send</span>
+              <button type="button" class="send-btn" onclick="postBoardMessage()">Post</button>
+            </div>
+            <div id="boardStatus" class="status-banner"></div>
+          </div>
+        </div>
+
+          <div class="card">
+            <div class="card-label">BMO's Native Language</div>
+            <div>
+              <label class="field-label" for="bmoPlainIn">Text Entry Window</label>
+              <input type="text" id="bmoPlainIn" value="THINK FAST BMO" placeholder="Type text for BMO..." onkeydown="if(event.key==='Enter') runBmonianEncode()">
+              <div style="margin-top:8px;">
+                <label class="field-label" for="bmoStyle">Output Style</label>
+                <select id="bmoStyle" onchange="runBmonianEncode()">
+                  <option value="txt" selected>Letters (BMOnian)</option>
+                  <option value="sym">Badlands Symbols</option>
+                </select>
+              </div>
+              <button type="button" class="bmo-btn bmo-btn-blue" onclick="runBmonianEncode()">Generate in BMOnian</button>
+              <div id="bmoEncodedOut" class="bmo-box"></div>
+              <button type="button" class="bmo-btn bmo-btn-muted" style="margin-top:8px;" onclick="copyTextWithFeedback(document.getElementById('bmoEncodedOut').textContent, this)">Copy BMOnian Output</button>
+            </div>
+
+            <hr class="bmo-divider">
+
+            <div>
+              <label class="field-label" for="bmoPasteIn">Paste BMOnian Phrase to Decode (Symbols or Letters)</label>
+              <textarea id="bmoPasteIn" placeholder="Paste BMOnian symbols or letters here..."></textarea>
+              <button type="button" class="bmo-btn bmo-btn-green" onclick="runBmonianDecode()">Decode</button>
+              <div id="bmoDecodedWrap" style="display:none;">
+                <div id="bmoDecodedLabel" class="field-label" style="margin-top:8px;">Decoded</div>
+                <div id="bmoDecodedOut" class="bmo-box"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="colorSettingsSection">
+          <div class="card-label">Select Your Color</div>
+          <p class="msg-desc" id="colorSectionDesc">Customize your message bubble color.</p>
+
+          <div class="color-row-layout">
+            <div class="color-controls">
+              <label class="field-label" for="colorPickerInput">Choose Bubble Color</label>
+              <div class="color-picker-row">
+                <input type="color" id="colorPickerInput" oninput="colorPickerDirty=true; onColorInputPreview()" />
+                <span id="colorPreviewPill" class="preview-pill">Preview Bubble</span>
+              </div>
+              <div id="swatchRow" class="swatch-row"></div>
+            </div>
+
+            <div style="min-width:180px;">
+              <button type="button" class="bmo-btn bmo-btn-blue" style="margin-top:0;" onclick="saveUserColor()">Save Color</button>
+            </div>
           </div>
 
-          <div>
-            <label class="field-label" for="boardMsgInput">Message</label>
-            <textarea id="boardMsgInput" maxlength="500" placeholder="Write a message to the board..." onkeydown="handleBoardKeydown(event)"></textarea>
-          </div>
-
-          <div class="composer-footer">
-            <span class="composer-hint">Press Post (or Ctrl+Enter) to send</span>
-            <button type="button" class="send-btn" onclick="postBoardMessage()">Post</button>
-          </div>
-          <div id="boardStatus" class="status-banner"></div>
+          <div id="colorStatusBanner" class="status-banner"></div>
         </div>
       </section>
 
-      <!-- Right Column: BMOnian Translator -->
-      <div class="side-stack">
-        <section class="card">
-          <div class="card-label">BMOnian Translator (Badlands)</div>
-          <div>
-            <label class="field-label" for="bmoPlainIn">Text Entry Window</label>
-            <input type="text" id="bmoPlainIn" value="BMO's Native Language" placeholder="Type text for BMO..." onkeydown="if(event.key==='Enter') runBmonianEncode()">
-            <div style="margin-top:8px;">
-              <label class="field-label" for="bmoStyle">Output Style</label>
-              <select id="bmoStyle" onchange="runBmonianEncode()">
-                <option value="txt" selected>Letters (BMOnian)</option>
-                <option value="sym">Badlands Symbols</option>
+      <!-- PAGE 2: FAMILY CALENDAR -->
+      <section id="page-calendar" class="page-section">
+        <div class="calendar-layout">
+          <div class="card">
+            <div class="card-label">Family Calendar</div>
+            <div class="cal-header">
+              <button type="button" class="cal-nav-btn" onclick="changeCalMonth(-1)">&larr; Prev</button>
+              <div id="calMonthLabel" class="cal-month-title"></div>
+              <button type="button" class="cal-nav-btn" onclick="changeCalMonth(1)">Next &rarr;</button>
+            </div>
+            <div class="cal-weekdays">
+              <div class="cal-weekday">Sun</div>
+              <div class="cal-weekday">Mon</div>
+              <div class="cal-weekday">Tue</div>
+              <div class="cal-weekday">Wed</div>
+              <div class="cal-weekday">Thu</div>
+              <div class="cal-weekday">Fri</div>
+              <div class="cal-weekday">Sat</div>
+            </div>
+            <div id="calDaysGrid" class="cal-days"></div>
+
+            <hr class="bmo-divider">
+            <div class="card-label" id="selectedDateEventsLabel">Events</div>
+            <div id="selectedDateEventsList" class="event-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">Add Calendar Event</div>
+            <div class="auth-field">
+              <label class="field-label" for="eventTitleInput">Event Title</label>
+              <input type="text" id="eventTitleInput" maxlength="100" placeholder="e.g., Family Dinner or Dentist" />
+            </div>
+
+            <div class="two-col-grid auth-field">
+              <div>
+                <label class="field-label" for="eventDateInput">Date</label>
+                <input type="date" id="eventDateInput" />
+              </div>
+              <div>
+                <label class="field-label" for="eventTimeInput">Time</label>
+                <input type="time" id="eventTimeInput" value="12:00" />
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label class="field-label" for="eventNotesInput">Details / Link (optional)</label>
+              <textarea id="eventNotesInput" maxlength="300" placeholder="Add notes or a https:// link..."></textarea>
+            </div>
+
+            <div class="auth-field">
+              <label class="field-label">Alert Family Members on Login</label>
+              <div id="eventAlertUsers" class="checkbox-grid"></div>
+            </div>
+
+            <div class="auth-field">
+              <label class="field-label" for="eventAlertTiming">When to Alert</label>
+              <select id="eventAlertTiming">
+                <option value="day_of">On day of event</option>
+                <option value="1_day">One day before</option>
+                <option value="1_week">One week before</option>
+                <option value="1_month">One month before</option>
+                <option value="asap">Alert ASAP (next login)</option>
               </select>
             </div>
-            <button type="button" class="bmo-btn bmo-btn-blue" onclick="runBmonianEncode()">Generate in BMOnian</button>
-            <div id="bmoEncodedOut" class="bmo-box"></div>
-            <button type="button" class="bmo-btn bmo-btn-muted" style="margin-top:8px;" onclick="copyTextWithFeedback(document.getElementById('bmoEncodedOut').textContent, this)">Copy BMOnian Output</button>
+
+            <button type="button" class="bmo-btn bmo-btn-green" onclick="addCalendarEvent()">Add Event to Calendar</button>
+            <div id="calendarStatusBanner" class="status-banner"></div>
           </div>
+        </div>
+      </section>
 
-          <hr class="bmo-divider">
-
-          <div>
-            <label class="field-label" for="bmoPasteIn">Paste BMOnian Phrase to Decode (Symbols or Letters)</label>
-            <textarea id="bmoPasteIn" placeholder="Paste BMOnian symbols or letters here..."></textarea>
-            <button type="button" class="bmo-btn bmo-btn-green" onclick="runBmonianDecode()">Decode</button>
-            <div id="bmoDecodedWrap" style="display:none;">
-              <div id="bmoDecodedLabel" class="field-label" style="margin-top:8px;">Decoded</div>
-              <div id="bmoDecodedOut" class="bmo-box"></div>
+      <!-- PAGE 3: FAMILY POLLS -->
+      <section id="page-polls" class="page-section">
+        <div class="polls-layout">
+          <div class="card">
+            <div class="card-label">Create a Poll (Up to 10 Choices)</div>
+            <div class="auth-field">
+              <label class="field-label" for="pollQuestionInput">Poll Question (links allowed)</label>
+              <input type="text" id="pollQuestionInput" maxlength="200" placeholder="What should we have for dinner?" />
             </div>
-          </div>
-        </section>
-      </div>
-    </div>
 
-    <!-- Select Your Color Section (Very Bottom, no PIN needed once logged in) -->
-    <section class="card" id="colorSettingsSection">
-      <div class="card-label">Select Your Color</div>
-      <p class="msg-desc" id="colorSectionDesc">Customize your message bubble color.</p>
+            <label class="field-label">Choices</label>
+            <div id="pollChoicesContainer"></div>
 
-      <div class="color-row-layout">
-        <div class="color-controls">
-          <label class="field-label" for="colorPickerInput">Choose Bubble Color</label>
-          <div class="color-picker-row">
-            <input type="color" id="colorPickerInput" oninput="colorPickerDirty=true; onColorInputPreview()" />
-            <span id="colorPreviewPill" class="preview-pill">Preview Bubble</span>
+            <button type="button" id="addPollChoiceBtn" class="bmo-btn bmo-btn-muted" onclick="addPollChoiceInput()">+ Add Choice</button>
+            <button type="button" class="bmo-btn bmo-btn-blue" onclick="createPoll()">Post Poll</button>
+            <div id="pollStatusBanner" class="status-banner"></div>
           </div>
-          <div id="swatchRow" class="swatch-row"></div>
+
+          <div class="card">
+            <div class="card-label">Active Family Polls</div>
+            <div id="pollsList" class="polls-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: DREAM BOARD (FULL-SCREEN SCROLLABLE AI WALL) -->
+      <section id="page-dreams" class="page-section">
+        <div class="card">
+          <div class="card-label">Family Dream Board</div>
+          <p class="msg-desc">Share a dream or goal you want to accomplish—AI will generate an illustration of your dream and pin it to the wall!</p>
+
+          <div class="dream-composer">
+            <div>
+              <label class="field-label" for="dreamTextInput">Describe Your Dream or Goal (links allowed)</label>
+              <textarea id="dreamTextInput" maxlength="300" placeholder="e.g., Hike to the top of a snowy mountain at sunrise and build a cozy cabin..."></textarea>
+            </div>
+            <button type="button" class="bmo-btn bmo-btn-purple" style="width:auto;margin-top:0;padding:12px 18px;" onclick="postDream()">Post &amp; Generate AI Image</button>
+          </div>
+          <div id="dreamStatusBanner" class="status-banner"></div>
         </div>
 
-        <div style="min-width:180px;">
-          <button type="button" class="bmo-btn bmo-btn-blue" style="margin-top:0;" onclick="saveUserColor()">Save Color</button>
-        </div>
-      </div>
+        <div id="dreamWall" class="dream-wall"></div>
+      </section>
 
-      <div id="colorStatusBanner" class="status-banner"></div>
-    </section>
-  </main>
+
+      <!-- PAGE 5: FAMILY GAMES -->
+      <section id="page-games" class="page-section">
+        <div class="games-layout">
+          <div class="card">
+            <div class="card-label">Start a Family Game</div>
+            <div class="auth-field">
+              <label class="field-label" for="gameTypeSelect">Choose Game</label>
+              <select id="gameTypeSelect" onchange="onGameTypeSelectChange()">
+                <option value="checkers">Checkers (2 Players)</option>
+                <option value="chess">Chess (2 Players)</option>
+                <option value="battleship">Battleship (2 Players)</option>
+                <option value="scrabble">Scrabble Word Tiles (2 Players)</option>
+                <option value="connect4">Connect 4 (2 Players)</option>
+                <option value="tictactoe">Tic-Tac-Toe (2 Players)</option>
+                <option value="hangman">Hangman (Family Challenge)</option>
+                <option value="wordsearch">Word Search (Puzzle)</option>
+                <option value="monopoly">BMO-opoly (2–4 Players)</option>
+                <option value="blackjack">Blackjack 21 (Solo / Chips)</option>
+              </select>
+            </div>
+
+            <div class="auth-field" id="gameOpponentWrap">
+              <label class="field-label" for="gameOpponentSelect">Opponent</label>
+              <select id="gameOpponentSelect"></select>
+            </div>
+
+            <div class="auth-field" id="gameExtraWrap" style="display:none;">
+              <label class="field-label" for="gameExtraInput" id="gameExtraLabel">Secret Word</label>
+              <input type="text" id="gameExtraInput" maxlength="40" placeholder="Enter secret word..." />
+            </div>
+
+            <button type="button" class="bmo-btn bmo-btn-green" onclick="createNewFamilyGame()">Start Game</button>
+            <div id="gameCreateStatus" class="status-banner"></div>
+
+            <hr class="bmo-divider">
+            <div class="card-label">Active &amp; Recent Games</div>
+            <div id="gamesLobbyList" class="game-lobby-list"></div>
+          </div>
+
+          <div class="card" id="activeGameArena">
+            <div class="card-label">Game Table</div>
+            <div style="font-size:13px;color:#9ca3af;">Select a game on the left or start a new one to play!</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
     // ===================== GOOGLE APPS SCRIPT BACKEND =====================
@@ -720,6 +1655,7 @@
     const DEFAULT_PIN = "543210";
     const SESSION_DURATION_MS = 12 * 60 * 60 * 1000; // 12 hours
     const SESSION_COOKIE_NAME = "bmo_family_session";
+    const MAX_BOARD_MESSAGES = 150;
 
     const DEFAULT_COLORS = {
       "Evan":    "#2563eb",
@@ -737,11 +1673,16 @@
     ];
 
     const STORAGE_KEYS = {
-      MESSAGES: "bmo_board_messages_v2",
-      COLORS:   "bmo_user_colors_v2",
-      PINS:     "bmo_user_pins_v2",
-      RESETS:   "bmo_pin_reset_tokens_v2",
-      SESSION:  "bmo_family_session_v2"
+      MESSAGES:  "bmo_board_messages_v2",
+      COLORS:    "bmo_user_colors_v2",
+      PINS:      "bmo_user_pins_v2",
+      RESETS:    "bmo_pin_reset_tokens_v2",
+      SESSION:   "bmo_family_session_v2",
+      EVENTS:    "bmo_family_events_v1",
+      POLLS:     "bmo_family_polls_v1",
+      DREAMS:    "bmo_family_dreams_v1",
+      GAMES:     "bmo_family_games_v1",
+      DISMISSED: "bmo_dismissed_alerts_v1"
     };
 
     function safeLoadJSON(key, fallback) {
@@ -766,6 +1707,21 @@
     let boardMessages = safeLoadJSON(STORAGE_KEYS.MESSAGES, []);
     if (!Array.isArray(boardMessages)) boardMessages = [];
 
+    let familyEvents = safeLoadJSON(STORAGE_KEYS.EVENTS, []);
+    if (!Array.isArray(familyEvents)) familyEvents = [];
+
+    let familyPolls = safeLoadJSON(STORAGE_KEYS.POLLS, []);
+    if (!Array.isArray(familyPolls)) familyPolls = [];
+
+    let familyDreams = safeLoadJSON(STORAGE_KEYS.DREAMS, []);
+    if (!Array.isArray(familyDreams)) familyDreams = [];
+
+    let familyGames = safeLoadJSON(STORAGE_KEYS.GAMES, []);
+    if (!Array.isArray(familyGames)) familyGames = [];
+    let activeGameId = null;
+    let gameUiTemp = {};
+
+    let dismissedAlerts = safeLoadJSON(STORAGE_KEYS.DISMISSED, {});
     let userColors = Object.assign({}, DEFAULT_COLORS, safeLoadJSON(STORAGE_KEYS.COLORS, {}));
     let userPins = safeLoadJSON(STORAGE_KEYS.PINS, {});
     FAMILY_USERS.forEach(u => {
@@ -773,7 +1729,6 @@
     });
     let resetTokens = safeLoadJSON(STORAGE_KEYS.RESETS, {});
 
-    const MAX_BOARD_MESSAGES = 150;
     let currentUser = null;
     let pendingFirstTimeUser = null;
     let pendingFirstTimeCurrentPin = null;
@@ -781,6 +1736,20 @@
     let colorPickerDirty = false;
     let initialBackendSyncPending = hasBackend();
     let hasDoneInitialScroll = false;
+
+    // Calendar view state
+    const todayDate = new Date();
+    let calViewYear = todayDate.getFullYear();
+    let calViewMonth = todayDate.getMonth();
+    let selectedCalDate = toIsoDate(todayDate);
+    let highlightedEventId = null;
+
+    function toIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
 
     function hasBackend() {
       return Boolean(APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim().startsWith("https://"));
@@ -814,6 +1783,22 @@
         userColors = Object.assign({}, DEFAULT_COLORS, data.colors);
         safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
       }
+      if (Array.isArray(data.events)) {
+        familyEvents = data.events;
+        safeSaveJSON(STORAGE_KEYS.EVENTS, familyEvents);
+      }
+      if (Array.isArray(data.polls)) {
+        familyPolls = data.polls;
+        safeSaveJSON(STORAGE_KEYS.POLLS, familyPolls);
+      }
+      if (Array.isArray(data.dreams)) {
+        familyDreams = data.dreams;
+        safeSaveJSON(STORAGE_KEYS.DREAMS, familyDreams);
+      }
+      if (Array.isArray(data.games)) {
+        familyGames = data.games;
+        safeSaveJSON(STORAGE_KEYS.GAMES, familyGames);
+      }
       if (currentUser) {
         renderBoard();
         updateHeaderUserUI();
@@ -822,6 +1807,11 @@
           document.getElementById("colorPickerInput").value = savedColor;
         }
         onColorInputPreview();
+        renderCalendar();
+        renderEventAlerts();
+        renderPolls();
+        renderDreams();
+        renderGamesPage();
       }
     }
 
@@ -848,6 +1838,51 @@
       }
     }
 
+    // ===================== SAFE LINK RENDERING ACROSS ALL PAGES =====================
+    function renderTextWithLinks(containerEl, text) {
+      containerEl.textContent = "";
+      const str = String(text || "");
+      const urlRegex = /(https?:\/\/[^\s<]+)/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = urlRegex.exec(str)) !== null) {
+        if (match.index > lastIndex) {
+          containerEl.appendChild(document.createTextNode(str.slice(lastIndex, match.index)));
+        }
+        const url = match[0];
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = url;
+        containerEl.appendChild(a);
+        lastIndex = urlRegex.lastIndex;
+      }
+      if (lastIndex < str.length) {
+        containerEl.appendChild(document.createTextNode(str.slice(lastIndex)));
+      }
+    }
+
+    // ===================== NAVIGATION & SIDE MENU =====================
+    function toggleSideNav() {
+      document.getElementById("sideNav").classList.toggle("open");
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll(".page-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === "page-" + pageId);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-page") === pageId);
+      });
+      document.getElementById("sideNav").classList.remove("open");
+      if (pageId === "calendar") renderCalendar();
+      if (pageId === "polls") renderPolls();
+      if (pageId === "dreams") renderDreams();
+      if (pageId === "games") renderGamesPage();
+    }
+
     // ===================== 12-HOUR SESSION (COOKIE + LOCALSTORAGE) =====================
     function saveSession(user) {
       const expiresAt = Date.now() + SESSION_DURATION_MS;
@@ -858,7 +1893,7 @@
         document.cookie = SESSION_COOKIE_NAME + "=" + encodeURIComponent(JSON.stringify(sessionObj)) +
           "; expires=" + expDate + "; path=/; SameSite=Lax";
       } catch (err) {
-        // Ignore cookie restrictions in sandboxed preview
+        // Ignore cookie restrictions
       }
     }
 
@@ -882,16 +1917,10 @@
     }
 
     function clearSession() {
-      try {
-        localStorage.removeItem(STORAGE_KEYS.SESSION);
-      } catch (err) {
-        // Ignore
-      }
+      try { localStorage.removeItem(STORAGE_KEYS.SESSION); } catch (err) {}
       try {
         document.cookie = SESSION_COOKIE_NAME + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax";
-      } catch (err) {
-        // Ignore
-      }
+      } catch (err) {}
     }
 
     // ===================== PIN VALIDATION & AUTH FLOW =====================
@@ -906,7 +1935,7 @@
     function showAuthView(viewName) {
       document.getElementById("loginScreen").style.display = viewName === "login" ? "flex" : "none";
       document.getElementById("setUniquePinScreen").style.display = viewName === "uniquePin" ? "flex" : "none";
-      document.getElementById("appDashboard").style.display = viewName === "dashboard" ? "flex" : "none";
+      document.getElementById("appShell").style.display = viewName === "dashboard" ? "flex" : "none";
     }
 
     function updateHeaderUserUI() {
@@ -957,6 +1986,12 @@
       clearBanner("colorStatusBanner");
       clearBanner("boardStatus");
       renderBoard(true);
+      renderCalendar();
+      renderEventAlerts();
+      renderPolls();
+      renderDreams();
+      populateGameOpponents();
+      renderGamesPage();
       syncFromBackend();
 
       if (!syncIntervalId && hasBackend()) {
@@ -1098,20 +2133,830 @@
 
       if (hasBackend()) {
         try {
-          await callBackendPost({
-            action: "requestPinReset",
-            user: user,
-            baseUrl: baseHref
-          });
-        } catch (err) {
-          // Keep confirmation banner visible
-        }
+          await callBackendPost({ action: "requestPinReset", user: user, baseUrl: baseHref });
+        } catch (err) {}
         return;
       }
 
       const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
       resetTokens[user] = token;
       safeSaveJSON(STORAGE_KEYS.RESETS, resetTokens);
+    }
+
+    // ===================== MESSAGE BOARD =====================
+    function getContrastTextColor(hexColor) {
+      const hex = (hexColor || "#2563eb").replace("#", "");
+      if (hex.length !== 6) return "#ffffff";
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.62 ? "#111827" : "#ffffff";
+    }
+
+    function formatTime(iso) {
+      return new Date(iso).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function showBanner(elId, type, msg) {
+      const el = document.getElementById(elId);
+      el.className = "status-banner " + type;
+      el.textContent = msg;
+    }
+
+    function clearBanner(elId) {
+      const el = document.getElementById(elId);
+      el.className = "status-banner";
+      el.textContent = "";
+    }
+
+    function copyTextWithFeedback(text, btnEl) {
+      const done = () => {
+        if (!btnEl) return;
+        const orig = btnEl.textContent;
+        btnEl.textContent = "Copied!";
+        setTimeout(() => { btnEl.textContent = orig; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (cb) cb();
+      } catch (err) {}
+    }
+
+    function renderBoard(forceScrollBottom) {
+      const feedEl = document.getElementById("boardFeed");
+      const wasNearBottom = (feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight) < 60;
+      feedEl.innerHTML = "";
+
+      if (boardMessages.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "board-empty";
+        empty.textContent = initialBackendSyncPending
+          ? "Loading messages..."
+          : "No messages yet. Post the first message below!";
+        feedEl.appendChild(empty);
+        return;
+      }
+
+      const visibleMessages = boardMessages.slice(-MAX_BOARD_MESSAGES);
+      visibleMessages.forEach(item => {
+        const wrap = document.createElement("div");
+        wrap.className = "bubble-wrap" + (item.author === currentUser ? " is-self" : "");
+
+        const color = userColors[item.author] || DEFAULT_COLORS[item.author] || "#2563eb";
+        const textColor = getContrastTextColor(color);
+
+        const meta = document.createElement("div");
+        meta.className = "bubble-meta";
+
+        const dot = document.createElement("span");
+        dot.className = "bubble-dot";
+        dot.style.backgroundColor = color;
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = item.author;
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "bubble-time";
+        timeSpan.textContent = formatTime(item.createdAt);
+
+        meta.appendChild(dot);
+        meta.appendChild(nameSpan);
+        meta.appendChild(timeSpan);
+
+        const bubbleRow = document.createElement("div");
+        bubbleRow.className = "bubble-row";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.style.backgroundColor = color;
+        bubble.style.color = textColor;
+        renderTextWithLinks(bubble, item.text);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-mini-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.title = "Copy message";
+        copyBtn.addEventListener("click", () => copyTextWithFeedback(item.text, copyBtn));
+
+        bubbleRow.appendChild(bubble);
+        bubbleRow.appendChild(copyBtn);
+
+        wrap.appendChild(meta);
+        wrap.appendChild(bubbleRow);
+        feedEl.appendChild(wrap);
+      });
+
+      if (forceScrollBottom || !hasDoneInitialScroll || wasNearBottom) {
+        feedEl.scrollTop = feedEl.scrollHeight;
+        hasDoneInitialScroll = true;
+      }
+    }
+
+    function handleBoardKeydown(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        postBoardMessage();
+      }
+    }
+
+    async function postBoardMessage() {
+      if (!currentUser) return;
+      const inputEl = document.getElementById("boardMsgInput");
+      const text = inputEl.value.trim();
+
+      if (!text) {
+        showBanner("boardStatus", "error", "Please type a message before posting.");
+        return;
+      }
+
+      if (hasBackend()) {
+        showBanner("boardStatus", "info", "Posting message...");
+        try {
+          const data = await callBackendPost({ action: "postMessage", author: currentUser, text: text });
+          if (data && data.ok) {
+            inputEl.value = "";
+            clearBanner("boardStatus");
+            applyBackendState(data);
+            renderBoard(true);
+            return;
+          }
+          showBanner("boardStatus", "error", (data && data.error) || "Could not post message.");
+        } catch (err) {
+          showBanner("boardStatus", "error", "Network error while posting message.");
+        }
+        return;
+      }
+
+      boardMessages.push({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        author: currentUser,
+        text: text,
+        createdAt: new Date().toISOString()
+      });
+      boardMessages = boardMessages.slice(-MAX_BOARD_MESSAGES);
+      safeSaveJSON(STORAGE_KEYS.MESSAGES, boardMessages);
+
+      inputEl.value = "";
+      clearBanner("boardStatus");
+      renderBoard(true);
+    }
+
+    // ===================== SELECT YOUR COLOR =====================
+    function renderSwatches(selectedColor) {
+      const row = document.getElementById("swatchRow");
+      row.innerHTML = "";
+      PRESET_SWATCHES.forEach(hex => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch-btn" + (hex.toLowerCase() === (selectedColor || "").toLowerCase() ? " active" : "");
+        btn.style.backgroundColor = hex;
+        btn.title = hex;
+        btn.setAttribute("aria-label", "Choose color " + hex);
+        btn.addEventListener("click", () => {
+          colorPickerDirty = true;
+          document.getElementById("colorPickerInput").value = hex;
+          onColorInputPreview();
+        });
+        row.appendChild(btn);
+      });
+    }
+
+    function onColorInputPreview() {
+      const user = currentUser || "You";
+      const picked = document.getElementById("colorPickerInput").value;
+      const pill = document.getElementById("colorPreviewPill");
+      pill.style.backgroundColor = picked;
+      pill.style.color = getContrastTextColor(picked);
+      pill.textContent = user + "'s Bubble Preview";
+      renderSwatches(picked);
+    }
+
+    async function saveUserColor() {
+      if (!currentUser) return;
+      const pickedColor = document.getElementById("colorPickerInput").value;
+      colorPickerDirty = false;
+
+      if (hasBackend()) {
+        showBanner("colorStatusBanner", "info", "Saving color...");
+        try {
+          const data = await callBackendPost({ action: "saveColor", user: currentUser, color: pickedColor });
+          if (data && data.ok) {
+            applyBackendState(data);
+            showBanner("colorStatusBanner", "success", "Bubble color updated for " + currentUser + "!");
+            return;
+          }
+          showBanner("colorStatusBanner", "error", (data && data.error) || "Could not save color.");
+        } catch (err) {
+          showBanner("colorStatusBanner", "error", "Network error saving color.");
+        }
+        return;
+      }
+
+      userColors[currentUser] = pickedColor;
+      safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
+      updateHeaderUserUI();
+      renderBoard();
+      showBanner("colorStatusBanner", "success", "Bubble color updated for " + currentUser + "!");
+    }
+
+    // ===================== CALENDAR & LOGIN ALERTS =====================
+    function populateEventAlertCheckboxes() {
+      const container = document.getElementById("eventAlertUsers");
+      container.innerHTML = "";
+      FAMILY_USERS.forEach(name => {
+        const label = document.createElement("label");
+        label.className = "check-chip";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = name;
+        cb.className = "event-alert-cb";
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(name));
+        container.appendChild(label);
+      });
+    }
+
+    function changeCalMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      document.getElementById("calMonthLabel").textContent = monthNames[calViewMonth] + " " + calViewYear;
+
+      const grid = document.getElementById("calDaysGrid");
+      grid.innerHTML = "";
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const todayIso = toIsoDate(new Date());
+
+      for (let i = 0; i < firstDay; i++) {
+        const blank = document.createElement("div");
+        blank.className = "cal-day is-empty";
+        grid.appendChild(blank);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = calViewYear + "-" + String(calViewMonth + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+        const dayCell = document.createElement("div");
+        dayCell.className = "cal-day" +
+          (iso === selectedCalDate ? " is-selected" : "") +
+          (iso === todayIso ? " is-today" : "");
+
+        dayCell.addEventListener("click", () => {
+          selectedCalDate = iso;
+          document.getElementById("eventDateInput").value = iso;
+          highlightedEventId = null;
+          renderCalendar();
+        });
+
+        const num = document.createElement("div");
+        num.className = "cal-day-num";
+        num.textContent = d;
+        dayCell.appendChild(num);
+
+        const dayEvents = familyEvents.filter(ev => ev.date === iso);
+        dayEvents.slice(0, 2).forEach(ev => {
+          const pill = document.createElement("div");
+          pill.className = "cal-event-pill";
+          const c = userColors[ev.author] || DEFAULT_COLORS[ev.author] || "#2563eb";
+          pill.style.backgroundColor = c;
+          pill.style.color = getContrastTextColor(c);
+          pill.textContent = ev.title;
+          dayCell.appendChild(pill);
+        });
+        if (dayEvents.length > 2) {
+          const more = document.createElement("div");
+          more.style.fontSize = "10px";
+          more.style.color = "#9ca3af";
+          more.textContent = "+" + (dayEvents.length - 2) + " more";
+          dayCell.appendChild(more);
+        }
+
+        grid.appendChild(dayCell);
+      }
+
+      renderSelectedDateEvents();
+    }
+
+    function renderSelectedDateEvents() {
+      const label = document.getElementById("selectedDateEventsLabel");
+      const list = document.getElementById("selectedDateEventsList");
+      label.textContent = "Events on " + selectedCalDate;
+      list.innerHTML = "";
+
+      const matching = familyEvents
+        .filter(ev => ev.date === selectedCalDate)
+        .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+      if (matching.length === 0) {
+        list.innerHTML = '<div style="font-size:13px;color:#6b7280;">No events on this date yet.</div>';
+        return;
+      }
+
+      const timingLabels = {
+        day_of: "Day of event",
+        "1_day": "1 day before",
+        "1_week": "1 week before",
+        "1_month": "1 month before",
+        asap: "ASAP"
+      };
+
+      matching.forEach(ev => {
+        const card = document.createElement("div");
+        card.className = "event-card" + (ev.id === highlightedEventId ? " is-highlighted" : "");
+        const color = userColors[ev.author] || DEFAULT_COLORS[ev.author] || "#4fc3f7";
+        card.style.borderLeftColor = color;
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "event-card-title";
+        titleEl.textContent = ev.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "event-card-meta";
+        const alertList = Array.isArray(ev.alertUsers) && ev.alertUsers.length ? ev.alertUsers.join(", ") : "None";
+        metaEl.textContent = (ev.time || "All day") + " • Added by " + ev.author + " • Alerts: " + alertList + " (" + (timingLabels[ev.alertTiming] || ev.alertTiming) + ")";
+
+        card.appendChild(titleEl);
+        card.appendChild(metaEl);
+
+        if (ev.notes) {
+          const notesEl = document.createElement("div");
+          notesEl.className = "event-card-notes";
+          renderTextWithLinks(notesEl, ev.notes);
+          card.appendChild(notesEl);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    async function addCalendarEvent() {
+      if (!currentUser) return;
+      const title = document.getElementById("eventTitleInput").value.trim();
+      const date = document.getElementById("eventDateInput").value;
+      const time = document.getElementById("eventTimeInput").value;
+      const notes = document.getElementById("eventNotesInput").value.trim();
+      const alertTiming = document.getElementById("eventAlertTiming").value;
+      const alertUsers = Array.from(document.querySelectorAll(".event-alert-cb:checked")).map(cb => cb.value);
+
+      if (!title || !date) {
+        showBanner("calendarStatusBanner", "error", "Please enter an event title and select a date.");
+        return;
+      }
+
+      const newEvent = {
+        id: "ev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        author: currentUser,
+        title: title,
+        date: date,
+        time: time || "12:00",
+        notes: notes,
+        alertUsers: alertUsers,
+        alertTiming: alertTiming,
+        createdAt: new Date().toISOString()
+      };
+
+      if (hasBackend()) {
+        showBanner("calendarStatusBanner", "info", "Saving event...");
+        try {
+          const data = await callBackendPost({ action: "addEvent", event: newEvent });
+          if (data && data.ok) {
+            applyBackendState(data);
+          } else {
+            showBanner("calendarStatusBanner", "error", (data && data.error) || "Could not save event.");
+            return;
+          }
+        } catch (err) {
+          showBanner("calendarStatusBanner", "error", "Network error saving event.");
+          return;
+        }
+      } else {
+        familyEvents.push(newEvent);
+        safeSaveJSON(STORAGE_KEYS.EVENTS, familyEvents);
+      }
+
+      document.getElementById("eventTitleInput").value = "";
+      document.getElementById("eventNotesInput").value = "";
+      document.querySelectorAll(".event-alert-cb").forEach(cb => { cb.checked = false; });
+
+      const parts = date.split("-");
+      calViewYear = parseInt(parts[0], 10);
+      calViewMonth = parseInt(parts[1], 10) - 1;
+      selectedCalDate = date;
+      highlightedEventId = newEvent.id;
+
+      renderCalendar();
+      renderEventAlerts();
+      showBanner("calendarStatusBanner", "success", "Event added to " + date + "!");
+    }
+
+    function isAlertDueForUser(ev, user) {
+      if (!Array.isArray(ev.alertUsers) || !ev.alertUsers.includes(user)) return false;
+      const userDismissed = dismissedAlerts[user] || [];
+      if (userDismissed.includes(ev.id)) return false;
+
+      if (ev.alertTiming === "asap") return true;
+
+      const eventStart = new Date(ev.date + "T00:00:00");
+      if (isNaN(eventStart.getTime())) return false;
+
+      const triggerTime = new Date(eventStart.getTime());
+      if (ev.alertTiming === "1_day") triggerTime.setDate(triggerTime.getDate() - 1);
+      else if (ev.alertTiming === "1_week") triggerTime.setDate(triggerTime.getDate() - 7);
+      else if (ev.alertTiming === "1_month") triggerTime.setMonth(triggerTime.getMonth() - 1);
+
+      const now = new Date();
+      // Don't alert for events more than 2 days in the past
+      const cutoff = new Date(eventStart.getTime());
+      cutoff.setDate(cutoff.getDate() + 2);
+      return now >= triggerTime && now <= cutoff;
+    }
+
+    function renderEventAlerts() {
+      const bar = document.getElementById("eventAlertBar");
+      const badge = document.getElementById("calAlertBadge");
+      if (!currentUser) {
+        bar.style.display = "none";
+        badge.style.display = "none";
+        return;
+      }
+
+      const dueEvents = familyEvents.filter(ev => isAlertDueForUser(ev, currentUser));
+      if (dueEvents.length === 0) {
+        bar.style.display = "none";
+        badge.style.display = "none";
+        return;
+      }
+
+      badge.textContent = dueEvents.length;
+      badge.style.display = "inline-block";
+      bar.style.display = "flex";
+      bar.innerHTML = '<div class="event-alert-title">&#128276; Upcoming Calendar Event Alert</div>';
+
+      dueEvents.forEach(ev => {
+        const row = document.createElement("div");
+        row.className = "event-alert-item";
+
+        const info = document.createElement("div");
+        info.innerHTML = "<strong>" + ev.author + "</strong> invited you to <strong>" + ev.title.replace(/</g, "&lt;") + "</strong> on <strong>" + ev.date + "</strong> at " + (ev.time || "All day");
+
+        const actions = document.createElement("div");
+        actions.className = "event-alert-actions";
+
+        const goBtn = document.createElement("button");
+        goBtn.type = "button";
+        goBtn.className = "mini-link-btn";
+        goBtn.textContent = "View Event on Calendar";
+        goBtn.addEventListener("click", () => {
+          const parts = ev.date.split("-");
+          calViewYear = parseInt(parts[0], 10);
+          calViewMonth = parseInt(parts[1], 10) - 1;
+          selectedCalDate = ev.date;
+          highlightedEventId = ev.id;
+          switchPage("calendar");
+        });
+
+        const dismissBtn = document.createElement("button");
+        dismissBtn.type = "button";
+        dismissBtn.className = "mini-dismiss-btn";
+        dismissBtn.textContent = "Dismiss";
+        dismissBtn.addEventListener("click", () => {
+          if (!dismissedAlerts[currentUser]) dismissedAlerts[currentUser] = [];
+          dismissedAlerts[currentUser].push(ev.id);
+          safeSaveJSON(STORAGE_KEYS.DISMISSED, dismissedAlerts);
+          renderEventAlerts();
+        });
+
+        actions.appendChild(goBtn);
+        actions.appendChild(dismissBtn);
+        row.appendChild(info);
+        row.appendChild(actions);
+        bar.appendChild(row);
+      });
+    }
+
+    // ===================== POLLS (UP TO 10 CHOICES) =====================
+    function initPollChoiceInputs() {
+      const container = document.getElementById("pollChoicesContainer");
+      container.innerHTML = "";
+      addPollChoiceInput();
+      addPollChoiceInput();
+    }
+
+    function addPollChoiceInput() {
+      const container = document.getElementById("pollChoicesContainer");
+      const count = container.querySelectorAll(".poll-choice-row").length;
+      if (count >= 10) return;
+
+      const row = document.createElement("div");
+      row.className = "poll-choice-row";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 120;
+      input.className = "poll-choice-input";
+      input.placeholder = "Choice " + (count + 1);
+
+      row.appendChild(input);
+
+      if (count >= 2) {
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "poll-remove-btn";
+        rmBtn.textContent = "×";
+        rmBtn.addEventListener("click", () => {
+          row.remove();
+          updateAddChoiceBtn();
+        });
+        row.appendChild(rmBtn);
+      }
+
+      container.appendChild(row);
+      updateAddChoiceBtn();
+    }
+
+    function updateAddChoiceBtn() {
+      const count = document.querySelectorAll("#pollChoicesContainer .poll-choice-row").length;
+      const btn = document.getElementById("addPollChoiceBtn");
+      btn.style.display = count >= 10 ? "none" : "block";
+    }
+
+    async function createPoll() {
+      if (!currentUser) return;
+      const question = document.getElementById("pollQuestionInput").value.trim();
+      const choices = Array.from(document.querySelectorAll(".poll-choice-input"))
+        .map(el => el.value.trim())
+        .filter(Boolean)
+        .slice(0, 10);
+
+      if (!question) {
+        showBanner("pollStatusBanner", "error", "Please enter a poll question.");
+        return;
+      }
+      if (choices.length < 2) {
+        showBanner("pollStatusBanner", "error", "Please enter at least 2 choices.");
+        return;
+      }
+
+      const newPoll = {
+        id: "poll-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        author: currentUser,
+        question: question,
+        options: choices,
+        votes: {},
+        createdAt: new Date().toISOString()
+      };
+
+      if (hasBackend()) {
+        showBanner("pollStatusBanner", "info", "Posting poll...");
+        try {
+          const data = await callBackendPost({ action: "createPoll", poll: newPoll });
+          if (data && data.ok) {
+            applyBackendState(data);
+          } else {
+            showBanner("pollStatusBanner", "error", (data && data.error) || "Could not create poll.");
+            return;
+          }
+        } catch (err) {
+          showBanner("pollStatusBanner", "error", "Network error creating poll.");
+          return;
+        }
+      } else {
+        familyPolls.unshift(newPoll);
+        safeSaveJSON(STORAGE_KEYS.POLLS, familyPolls);
+      }
+
+      document.getElementById("pollQuestionInput").value = "";
+      initPollChoiceInputs();
+      renderPolls();
+      showBanner("pollStatusBanner", "success", "Poll posted!");
+    }
+
+    async function voteOnPoll(pollId, optionIdx) {
+      if (!currentUser) return;
+      if (hasBackend()) {
+        try {
+          const data = await callBackendPost({ action: "votePoll", pollId: pollId, user: currentUser, optionIdx: optionIdx });
+          if (data && data.ok) {
+            applyBackendState(data);
+          }
+        } catch (err) {}
+        return;
+      }
+
+      const poll = familyPolls.find(p => p.id === pollId);
+      if (!poll) return;
+      if (!poll.votes) poll.votes = {};
+      poll.votes[currentUser] = optionIdx;
+      safeSaveJSON(STORAGE_KEYS.POLLS, familyPolls);
+      renderPolls();
+    }
+
+    function renderPolls() {
+      const list = document.getElementById("pollsList");
+      list.innerHTML = "";
+
+      if (familyPolls.length === 0) {
+        list.innerHTML = '<div style="font-size:13px;color:#6b7280;">No polls yet. Create one on the left!</div>';
+        return;
+      }
+
+      familyPolls.forEach(poll => {
+        const card = document.createElement("div");
+        card.className = "poll-item";
+
+        const qEl = document.createElement("div");
+        qEl.className = "poll-question";
+        renderTextWithLinks(qEl, poll.question);
+
+        const votesObj = poll.votes || {};
+        const totalVotes = Object.keys(votesObj).length;
+        const myVote = votesObj[currentUser];
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "poll-meta";
+        metaEl.textContent = "Asked by " + poll.author + " • " + totalVotes + " vote" + (totalVotes === 1 ? "" : "s");
+
+        card.appendChild(qEl);
+        card.appendChild(metaEl);
+
+        (poll.options || []).forEach((optText, idx) => {
+          const count = Object.values(votesObj).filter(v => Number(v) === idx).length;
+          const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "poll-option-btn" + (Number(myVote) === idx ? " is-voted" : "");
+          btn.addEventListener("click", () => voteOnPoll(poll.id, idx));
+
+          const fill = document.createElement("div");
+          fill.className = "poll-bar-fill";
+          fill.style.width = pct + "%";
+
+          const content = document.createElement("div");
+          content.className = "poll-option-content";
+
+          const labelSpan = document.createElement("span");
+          renderTextWithLinks(labelSpan, optText);
+
+          const statSpan = document.createElement("span");
+          statSpan.style.fontWeight = "700";
+          statSpan.style.fontSize = "12px";
+          statSpan.textContent = count + " (" + pct + "%)";
+
+          content.appendChild(labelSpan);
+          content.appendChild(statSpan);
+          btn.appendChild(fill);
+          btn.appendChild(content);
+          card.appendChild(btn);
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    // ===================== DREAM BOARD (AI IMAGE WALL) =====================
+    function buildDreamImageUrl(description) {
+      const cleanPrompt = "dreamy inspiring digital art illustration of " + description.replace(/https?:\/\/\S+/g, "").trim() + ", warm vibrant lighting, high quality";
+      const seed = Math.floor(Math.random() * 100000);
+      return "https://image.pollinations.ai/prompt/" + encodeURIComponent(cleanPrompt) + "?width=768&height=512&nologo=true&seed=" + seed;
+    }
+
+    function makeFallbackDreamSvg(text, color) {
+      const safe = (text || "Dream").slice(0, 42).replace(/[<>&"]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color}"/><stop offset="100%" stop-color="#111317"/></linearGradient></defs>
+        <rect width="600" height="400" fill="url(#g)"/>
+        <circle cx="480" cy="90" r="45" fill="rgba(255,255,255,0.18)"/>
+        <text x="300" y="205" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="bold">${safe}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    async function postDream() {
+      if (!currentUser) return;
+      const text = document.getElementById("dreamTextInput").value.trim();
+      if (!text) {
+        showBanner("dreamStatusBanner", "error", "Please describe your dream or goal first.");
+        return;
+      }
+
+      const newDream = {
+        id: "dream-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        author: currentUser,
+        text: text,
+        imageUrl: buildDreamImageUrl(text),
+        createdAt: new Date().toISOString()
+      };
+
+      if (hasBackend()) {
+        showBanner("dreamStatusBanner", "info", "Posting dream & generating AI image...");
+        try {
+          const data = await callBackendPost({ action: "addDream", dream: newDream });
+          if (data && data.ok) {
+            applyBackendState(data);
+          } else {
+            showBanner("dreamStatusBanner", "error", (data && data.error) || "Could not post dream.");
+            return;
+          }
+        } catch (err) {
+          showBanner("dreamStatusBanner", "error", "Network error posting dream.");
+          return;
+        }
+      } else {
+        familyDreams.unshift(newDream);
+        safeSaveJSON(STORAGE_KEYS.DREAMS, familyDreams);
+      }
+
+      document.getElementById("dreamTextInput").value = "";
+      renderDreams();
+      showBanner("dreamStatusBanner", "success", "Dream pinned to the wall! AI image is rendering...");
+    }
+
+    function renderDreams() {
+      const wall = document.getElementById("dreamWall");
+      wall.innerHTML = "";
+
+      if (familyDreams.length === 0) {
+        wall.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:24px;">No dreams posted yet. Share your first goal above!</div>';
+        return;
+      }
+
+      familyDreams.forEach(dream => {
+        const card = document.createElement("div");
+        card.className = "dream-card";
+
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "dream-img-wrap";
+
+        const loadingEl = document.createElement("div");
+        loadingEl.className = "dream-img-loading";
+        loadingEl.textContent = "Generating AI dream image...";
+
+        const img = document.createElement("img");
+        img.alt = dream.text;
+        img.loading = "lazy";
+        img.src = dream.imageUrl || makeFallbackDreamSvg(dream.text, userColors[dream.author] || "#7c3aed");
+        img.addEventListener("load", () => { loadingEl.style.display = "none"; });
+        img.addEventListener("error", () => {
+          loadingEl.style.display = "none";
+          img.src = makeFallbackDreamSvg(dream.text, userColors[dream.author] || "#7c3aed");
+        });
+
+        imgWrap.appendChild(loadingEl);
+        imgWrap.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "dream-body";
+
+        const authorRow = document.createElement("div");
+        authorRow.className = "dream-author";
+        const dot = document.createElement("span");
+        dot.className = "bubble-dot";
+        dot.style.backgroundColor = userColors[dream.author] || DEFAULT_COLORS[dream.author] || "#7c3aed";
+        authorRow.appendChild(dot);
+        authorRow.appendChild(document.createTextNode(dream.author + "'s Dream"));
+
+        const descEl = document.createElement("div");
+        descEl.className = "dream-desc";
+        renderTextWithLinks(descEl, dream.text);
+
+        body.appendChild(authorRow);
+        body.appendChild(descEl);
+        card.appendChild(imgWrap);
+        card.appendChild(body);
+        wall.appendChild(card);
+      });
     }
 
     // ===================== STANDALONE 1-TO-1 BMONIAN CODEC =====================
@@ -1238,254 +3083,1031 @@
       document.getElementById("bmoDecodedOut").textContent = res.text;
     }
 
-    // ===================== MESSAGE BOARD =====================
-    function getContrastTextColor(hexColor) {
-      const hex = (hexColor || "#2563eb").replace("#", "");
-      if (hex.length !== 6) return "#ffffff";
-      const r = parseInt(hex.slice(0, 2), 16);
-      const g = parseInt(hex.slice(2, 4), 16);
-      const b = parseInt(hex.slice(4, 6), 16);
-      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return luminance > 0.62 ? "#111827" : "#ffffff";
-    }
+    // ===================== FAMILY TURN-BASED GAMES ENGINE =====================
+    const GAME_NAMES = {
+      checkers: "Checkers",
+      chess: "Chess",
+      battleship: "Battleship",
+      scrabble: "Scrabble Word Tiles",
+      connect4: "Connect 4",
+      tictactoe: "Tic-Tac-Toe",
+      hangman: "Hangman",
+      wordsearch: "Word Search",
+      monopoly: "BMO-opoly",
+      blackjack: "Blackjack 21"
+    };
 
-    function formatTime(iso) {
-      return new Date(iso).toLocaleString([], {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
+    function populateGameOpponents() {
+      const sel = document.getElementById("gameOpponentSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      FAMILY_USERS.filter(u => u !== currentUser).forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
       });
     }
 
-    function showBanner(elId, type, msg) {
-      const el = document.getElementById(elId);
-      el.className = "status-banner " + type;
-      el.textContent = msg;
-    }
+    function onGameTypeSelectChange() {
+      const t = document.getElementById("gameTypeSelect").value;
+      const oppWrap = document.getElementById("gameOpponentWrap");
+      const extraWrap = document.getElementById("gameExtraWrap");
+      const extraLabel = document.getElementById("gameExtraLabel");
+      const extraInput = document.getElementById("gameExtraInput");
 
-    function clearBanner(elId) {
-      const el = document.getElementById(elId);
-      el.className = "status-banner";
-      el.textContent = "";
-    }
-
-    function copyTextWithFeedback(text, btnEl) {
-      const done = () => {
-        if (!btnEl) return;
-        const orig = btnEl.textContent;
-        btnEl.textContent = "Copied!";
-        setTimeout(() => { btnEl.textContent = orig; }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      oppWrap.style.display = (t === "hangman" || t === "wordsearch" || t === "blackjack") ? "none" : "block";
+      if (t === "hangman") {
+        extraWrap.style.display = "block";
+        extraLabel.textContent = "Secret Word or Phrase (letters only)";
+        extraInput.placeholder = "e.g. ADVENTURE TIME";
       } else {
-        fallbackCopy(text, done);
+        extraWrap.style.display = "none";
       }
     }
 
-    function fallbackCopy(text, cb) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        if (cb) cb();
-      } catch (err) {
-        // Ignore copy errors
+    function initCheckersState(p1, p2) {
+      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if ((r + c) % 2 === 1) {
+            if (r < 3) board[r][c] = { owner: p2, king: false, color: "black" };
+            else if (r > 4) board[r][c] = { owner: p1, king: false, color: "red" };
+          }
+        }
       }
+      return { board: board, p1: p1, p2: p2 };
     }
 
-    function renderBoard(forceScrollBottom) {
-      const feedEl = document.getElementById("boardFeed");
-      const wasNearBottom = (feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight) < 60;
-      feedEl.innerHTML = "";
-
-      if (boardMessages.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "board-empty";
-        empty.textContent = initialBackendSyncPending
-          ? "Loading messages..."
-          : "No messages yet. Post the first message below!";
-        feedEl.appendChild(empty);
-        return;
+    function initChessState(p1, p2) {
+      const back = ["R", "N", "B", "Q", "K", "B", "N", "R"];
+      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (let c = 0; c < 8; c++) {
+        board[0][c] = { side: "b", type: back[c], owner: p2 };
+        board[1][c] = { side: "b", type: "P", owner: p2 };
+        board[6][c] = { side: "w", type: "P", owner: p1 };
+        board[7][c] = { side: "w", type: back[c], owner: p1 };
       }
+      return { board: board, p1: p1, p2: p2 };
+    }
 
-      const visibleMessages = boardMessages.slice(-MAX_BOARD_MESSAGES);
-      visibleMessages.forEach(item => {
-        const wrap = document.createElement("div");
-        wrap.className = "bubble-wrap" + (item.author === currentUser ? " is-self" : "");
-
-        const color = userColors[item.author] || DEFAULT_COLORS[item.author] || "#2563eb";
-        const textColor = getContrastTextColor(color);
-
-        const meta = document.createElement("div");
-        meta.className = "bubble-meta";
-
-        const dot = document.createElement("span");
-        dot.className = "bubble-dot";
-        dot.style.backgroundColor = color;
-
-        const nameSpan = document.createElement("span");
-        nameSpan.textContent = item.author;
-
-        const timeSpan = document.createElement("span");
-        timeSpan.className = "bubble-time";
-        timeSpan.textContent = formatTime(item.createdAt);
-
-        meta.appendChild(dot);
-        meta.appendChild(nameSpan);
-        meta.appendChild(timeSpan);
-
-        const bubbleRow = document.createElement("div");
-        bubbleRow.className = "bubble-row";
-
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        bubble.style.backgroundColor = color;
-        bubble.style.color = textColor;
-        bubble.textContent = item.text;
-
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "copy-mini-btn";
-        copyBtn.textContent = "Copy";
-        copyBtn.title = "Copy message";
-        copyBtn.addEventListener("click", () => copyTextWithFeedback(item.text, copyBtn));
-
-        bubbleRow.appendChild(bubble);
-        bubbleRow.appendChild(copyBtn);
-
-        wrap.appendChild(meta);
-        wrap.appendChild(bubbleRow);
-        feedEl.appendChild(wrap);
+    function randomFleetGrid() {
+      const grid = Array.from({ length: 8 }, () => Array(8).fill(0));
+      const sizes = [5, 4, 3, 3, 2];
+      sizes.forEach(sz => {
+        let placed = false;
+        while (!placed) {
+          const horiz = Math.random() < 0.5;
+          const r = Math.floor(Math.random() * (horiz ? 8 : 9 - sz));
+          const c = Math.floor(Math.random() * (horiz ? 9 - sz : 8));
+          let ok = true;
+          for (let i = 0; i < sz; i++) {
+            if (grid[horiz ? r : r + i][horiz ? c + i : c] !== 0) ok = false;
+          }
+          if (ok) {
+            for (let i = 0; i < sz; i++) grid[horiz ? r : r + i][horiz ? c + i : c] = 1;
+            placed = true;
+          }
+        }
       });
-
-      if (forceScrollBottom || !hasDoneInitialScroll || wasNearBottom) {
-        feedEl.scrollTop = feedEl.scrollHeight;
-        hasDoneInitialScroll = true;
-      }
+      return grid;
     }
 
-    function handleBoardKeydown(event) {
-      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-        event.preventDefault();
-        postBoardMessage();
-      }
+    function initBattleshipState(p1, p2) {
+      return {
+        p1: p1,
+        p2: p2,
+        fleets: { [p1]: randomFleetGrid(), [p2]: randomFleetGrid() },
+        shots:  { [p1]: Array.from({ length: 8 }, () => Array(8).fill(0)), [p2]: Array.from({ length: 8 }, () => Array(8).fill(0)) }
+      };
     }
 
-    async function postBoardMessage() {
-      if (!currentUser) {
-        showBanner("boardStatus", "error", "Please log in first.");
-        return;
-      }
-      const inputEl = document.getElementById("boardMsgInput");
-      const text = inputEl.value.trim();
+    function initScrabbleState(p1, p2) {
+      const dist = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
+      const bag = dist.split("").sort(() => Math.random() - 0.5);
+      const racks = { [p1]: bag.splice(0, 7), [p2]: bag.splice(0, 7) };
+      const board = Array.from({ length: 11 }, () => Array(11).fill(""));
+      return { p1: p1, p2: p2, bag: bag, racks: racks, board: board, scores: { [p1]: 0, [p2]: 0 }, lastWord: "" };
+    }
 
-      if (!text) {
-        showBanner("boardStatus", "error", "Please type a message before posting.");
-        return;
+    function initWordSearchState() {
+      const words = ["BMO", "FAMILY", "MOON", "PIZZA", "STARS", "ROBOT", "CAMP", "HAPPY"];
+      const grid = Array.from({ length: 10 }, () => Array(10).fill(""));
+      words.forEach(w => {
+        let placed = false;
+        for (let tries = 0; tries < 60 && !placed; tries++) {
+          const dirs = [[0, 1], [1, 0], [1, 1]];
+          const d = dirs[Math.floor(Math.random() * dirs.length)];
+          const r = Math.floor(Math.random() * 10);
+          const c = Math.floor(Math.random() * 10);
+          const endR = r + d[0] * (w.length - 1);
+          const endC = c + d[1] * (w.length - 1);
+          if (endR >= 10 || endC >= 10) continue;
+          let ok = true;
+          for (let i = 0; i < w.length; i++) {
+            const cur = grid[r + d[0] * i][c + d[1] * i];
+            if (cur && cur !== w[i]) ok = false;
+          }
+          if (ok) {
+            for (let i = 0; i < w.length; i++) grid[r + d[0] * i][c + d[1] * i] = w[i];
+            placed = true;
+          }
+        }
+      });
+      const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          if (!grid[r][c]) grid[r][c] = alpha[Math.floor(Math.random() * alpha.length)];
+        }
       }
+      return { grid: grid, words: words, found: {}, foundCells: [] };
+    }
+
+    function initMonopolyState(p1, p2) {
+      const spaces = [
+        { name: "START", type: "start", price: 0, rent: 0 },
+        { name: "Treehouse", type: "prop", price: 120, rent: 35 },
+        { name: "Candy Kingdom", type: "prop", price: 150, rent: 45 },
+        { name: "Mystery Card", type: "card", price: 0, rent: 0 },
+        { name: "Pizza Palace", type: "prop", price: 180, rent: 55 },
+        { name: "Snack Tax", type: "tax", price: 0, rent: 75 },
+        { name: "Badlands", type: "prop", price: 220, rent: 65 },
+        { name: "Free Parking", type: "free", price: 0, rent: 0 },
+        { name: "Game Room", type: "prop", price: 260, rent: 75 },
+        { name: "Movie Night", type: "prop", price: 300, rent: 90 }
+      ];
+      return {
+        players: [p1, p2],
+        tokens: { [p1]: "🤖", [p2]: "🚀" },
+        pos: { [p1]: 0, [p2]: 0 },
+        cash: { [p1]: 1500, [p2]: 1500 },
+        owners: {},
+        spaces: spaces,
+        log: "Game started! Roll dice to begin."
+      };
+    }
+
+    function drawBjCard(deck) {
+      if (deck.length === 0) {
+        const suits = ["♠", "♥", "♦", "♣"];
+        const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+        suits.forEach(s => ranks.forEach(r => deck.push({ r: r, s: s })));
+        deck.sort(() => Math.random() - 0.5);
+      }
+      return deck.pop();
+    }
+
+    function bjScore(hand) {
+      let total = 0, aces = 0;
+      hand.forEach(c => {
+        if (c.r === "A") { aces++; total += 11; }
+        else if (["K", "Q", "J"].includes(c.r)) total += 10;
+        else total += parseInt(c.r, 10);
+      });
+      while (total > 21 && aces > 0) { total -= 10; aces--; }
+      return total;
+    }
+
+    function initBlackjackState(p1) {
+      const deck = [];
+      const player = [drawBjCard(deck), drawBjCard(deck)];
+      const dealer = [drawBjCard(deck), drawBjCard(deck)];
+      return { deck: deck, player: player, dealer: dealer, chips: 500, bet: 50, phase: "play", msg: "Hit or Stand?" };
+    }
+
+    async function createNewFamilyGame() {
+      if (!currentUser) return;
+      const type = document.getElementById("gameTypeSelect").value;
+      const opp = document.getElementById("gameOpponentSelect").value;
+      let players = [currentUser];
+      let state = {};
+      let turn = currentUser;
+
+      if (type === "checkers") { players.push(opp); state = initCheckersState(currentUser, opp); }
+      else if (type === "chess") { players.push(opp); state = initChessState(currentUser, opp); }
+      else if (type === "battleship") { players.push(opp); state = initBattleshipState(currentUser, opp); }
+      else if (type === "scrabble") { players.push(opp); state = initScrabbleState(currentUser, opp); }
+      else if (type === "connect4") { players.push(opp); state = { grid: Array.from({ length: 6 }, () => Array(7).fill("")), p1: currentUser, p2: opp }; }
+      else if (type === "tictactoe") { players.push(opp); state = { board: Array(9).fill(""), p1: currentUser, p2: opp }; }
+      else if (type === "hangman") {
+        const raw = document.getElementById("gameExtraInput").value.toUpperCase().replace(/[^A-Z ]/g, "").trim();
+        if (raw.length < 2) { showBanner("gameCreateStatus", "error", "Enter a secret word (letters only)."); return; }
+        players = FAMILY_USERS.slice();
+        turn = "Anyone";
+        state = { word: raw, setter: currentUser, guessed: [], wrong: 0 };
+        document.getElementById("gameExtraInput").value = "";
+      } else if (type === "wordsearch") {
+        players = FAMILY_USERS.slice();
+        turn = "Anyone";
+        state = initWordSearchState();
+      } else if (type === "monopoly") {
+        players.push(opp);
+        state = initMonopolyState(currentUser, opp);
+      } else if (type === "blackjack") {
+        state = initBlackjackState(currentUser);
+      }
+
+      const newGame = {
+        id: "gm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        type: type,
+        title: GAME_NAMES[type] + (players.length === 2 ? " (" + players[0] + " vs " + players[1] + ")" : " (" + currentUser + ")"),
+        players: players,
+        turn: turn,
+        status: "active",
+        winner: "",
+        state: state,
+        updatedAt: new Date().toISOString()
+      };
+
+      activeGameId = newGame.id;
+      gameUiTemp = {};
 
       if (hasBackend()) {
-        showBanner("boardStatus", "info", "Posting message...");
+        showBanner("gameCreateStatus", "info", "Creating game...");
         try {
-          const data = await callBackendPost({ action: "postMessage", author: currentUser, text: text });
+          const data = await callBackendPost({ action: "createGame", game: newGame });
           if (data && data.ok) {
-            inputEl.value = "";
-            clearBanner("boardStatus");
             applyBackendState(data);
-            renderBoard(true);
+            showBanner("gameCreateStatus", "success", "Game started!");
             return;
           }
-          showBanner("boardStatus", "error", (data && data.error) || "Could not post message.");
+          showBanner("gameCreateStatus", "error", (data && data.error) || "Could not create game.");
         } catch (err) {
-          showBanner("boardStatus", "error", "Network error while posting message.");
+          showBanner("gameCreateStatus", "error", "Network error creating game.");
         }
         return;
       }
 
-      boardMessages.push({
-        id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-        author: currentUser,
-        text: text,
-        createdAt: new Date().toISOString()
-      });
-      boardMessages = boardMessages.slice(-MAX_BOARD_MESSAGES);
-      safeSaveJSON(STORAGE_KEYS.MESSAGES, boardMessages);
-
-      inputEl.value = "";
-      clearBanner("boardStatus");
-      renderBoard(true);
+      familyGames.unshift(newGame);
+      safeSaveJSON(STORAGE_KEYS.GAMES, familyGames);
+      showBanner("gameCreateStatus", "success", "Game started!");
+      renderGamesPage();
     }
 
-    // ===================== SELECT YOUR COLOR (NO PIN NEEDED WHEN LOGGED IN) =====================
-    function renderSwatches(selectedColor) {
-      const row = document.getElementById("swatchRow");
-      row.innerHTML = "";
-      PRESET_SWATCHES.forEach(hex => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "swatch-btn" + (hex.toLowerCase() === (selectedColor || "").toLowerCase() ? " active" : "");
-        btn.style.backgroundColor = hex;
-        btn.title = hex;
-        btn.setAttribute("aria-label", "Choose color " + hex);
-        btn.addEventListener("click", () => {
-          colorPickerDirty = true;
-          document.getElementById("colorPickerInput").value = hex;
-          onColorInputPreview();
-        });
-        row.appendChild(btn);
-      });
-    }
-
-    function onColorInputPreview() {
-      const user = currentUser || "You";
-      const picked = document.getElementById("colorPickerInput").value;
-      const pill = document.getElementById("colorPreviewPill");
-      pill.style.backgroundColor = picked;
-      pill.style.color = getContrastTextColor(picked);
-      pill.textContent = user + "'s Bubble Preview";
-      renderSwatches(picked);
-    }
-
-    async function saveUserColor() {
-      if (!currentUser) return;
-      const pickedColor = document.getElementById("colorPickerInput").value;
-      colorPickerDirty = false;
-
+    async function commitGameUpdate(game) {
+      game.updatedAt = new Date().toISOString();
       if (hasBackend()) {
-        showBanner("colorStatusBanner", "info", "Saving color...");
         try {
           const data = await callBackendPost({
-            action: "saveColor",
-            user: currentUser,
-            color: pickedColor
+            action: "updateGame",
+            gameId: game.id,
+            turn: game.turn,
+            status: game.status,
+            winner: game.winner,
+            state: game.state
           });
-          if (data && data.ok) {
-            applyBackendState(data);
-            showBanner("colorStatusBanner", "success", "Bubble color updated for " + currentUser + "!");
-            return;
-          }
-          showBanner("colorStatusBanner", "error", (data && data.error) || "Could not save color.");
-        } catch (err) {
-          showBanner("colorStatusBanner", "error", "Network error saving color.");
-        }
+          if (data && data.ok) applyBackendState(data);
+        } catch (err) {}
+        return;
+      }
+      safeSaveJSON(STORAGE_KEYS.GAMES, familyGames);
+      renderGamesPage();
+    }
+
+    function renderGamesPage() {
+      const lobby = document.getElementById("gamesLobbyList");
+      const turnBadge = document.getElementById("gamesTurnBadge");
+      if (!lobby) return;
+
+      const myTurns = familyGames.filter(g => g.status === "active" && g.turn === currentUser).length;
+      if (myTurns > 0) {
+        turnBadge.textContent = myTurns;
+        turnBadge.style.display = "inline-block";
+      } else {
+        turnBadge.style.display = "none";
+      }
+
+      lobby.innerHTML = "";
+      if (familyGames.length === 0) {
+        lobby.innerHTML = '<div style="font-size:12px;color:#6b7280;">No games yet. Start one above!</div>';
+      } else {
+        familyGames.forEach(g => {
+          const item = document.createElement("div");
+          const isMyTurn = g.status === "active" && (g.turn === currentUser || g.turn === "Anyone");
+          item.className = "game-lobby-item" + (g.id === activeGameId ? " active" : "") + (isMyTurn ? " is-my-turn" : "");
+          item.addEventListener("click", () => {
+            activeGameId = g.id;
+            gameUiTemp = {};
+            renderGamesPage();
+          });
+
+          const left = document.createElement("div");
+          left.innerHTML = '<div style="font-size:13px;font-weight:700;">' + g.title.replace(/</g, "&lt;") + '</div>' +
+            '<div style="font-size:11px;color:#9ca3af;">' + (g.status === "done" ? "Winner: " + g.winner : "Turn: " + g.turn) + '</div>';
+
+          item.appendChild(left);
+          lobby.appendChild(item);
+        });
+      }
+
+      renderActiveGameArena();
+    }
+
+    function renderActiveGameArena() {
+      const arena = document.getElementById("activeGameArena");
+      const game = familyGames.find(g => g.id === activeGameId);
+      if (!game) {
+        arena.innerHTML = '<div class="card-label">Game Table</div><div style="font-size:13px;color:#9ca3af;">Select a game on the left or start a new one to play!</div>';
         return;
       }
 
-      userColors[currentUser] = pickedColor;
-      safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
-      updateHeaderUserUI();
-      renderBoard();
-      showBanner("colorStatusBanner", "success", "Bubble color updated for " + currentUser + "!");
+      arena.innerHTML = "";
+      const header = document.createElement("div");
+      header.style.marginBottom = "10px";
+      header.innerHTML = '<div class="card-label">' + game.title.replace(/</g, "&lt;") + '</div>' +
+        '<div style="font-size:13px;font-weight:700;color:' + (game.status === "done" ? "#4ade80" : "#fbbf24") + ';">' +
+        (game.status === "done" ? "Game Over — Winner: " + game.winner : "Current Turn: " + game.turn) + '</div>';
+      arena.appendChild(header);
+
+      const body = document.createElement("div");
+      arena.appendChild(body);
+
+      if (game.type === "checkers") renderCheckers(game, body);
+      else if (game.type === "chess") renderChess(game, body);
+      else if (game.type === "battleship") renderBattleship(game, body);
+      else if (game.type === "scrabble") renderScrabble(game, body);
+      else if (game.type === "connect4") renderConnect4(game, body);
+      else if (game.type === "tictactoe") renderTicTacToe(game, body);
+      else if (game.type === "hangman") renderHangman(game, body);
+      else if (game.type === "wordsearch") renderWordSearch(game, body);
+      else if (game.type === "monopoly") renderMonopoly(game, body);
+      else if (game.type === "blackjack") renderBlackjack(game, body);
+    }
+
+    function renderCheckers(game, el) {
+      const st = game.state;
+      const canAct = game.status === "active" && game.turn === currentUser;
+      const grid = document.createElement("div");
+      grid.className = "game-board-grid";
+      grid.style.gridTemplateColumns = "repeat(8, 42px)";
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement("div");
+          sq.className = "board-sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+          if (gameUiTemp.sel && gameUiTemp.sel.r === r && gameUiTemp.sel.c === c) sq.classList.add("selected");
+
+          const piece = st.board[r][c];
+          if (piece) {
+            const pEl = document.createElement("div");
+            pEl.className = "checker-piece " + piece.color;
+            pEl.textContent = piece.king ? "👑" : "";
+            sq.appendChild(pEl);
+          }
+
+          if (canAct) {
+            sq.addEventListener("click", () => {
+              if (piece && piece.owner === currentUser) {
+                gameUiTemp.sel = { r: r, c: c };
+                renderActiveGameArena();
+                return;
+              }
+              if (gameUiTemp.sel && !piece && (r + c) % 2 === 1) {
+                const sr = gameUiTemp.sel.r, sc = gameUiTemp.sel.c;
+                const sp = st.board[sr][sc];
+                if (!sp) return;
+                const dr = r - sr, dc = c - sc;
+                const dir = sp.owner === st.p1 ? -1 : 1;
+                const validDir = sp.king || Math.sign(dr) === dir;
+                if (!validDir) return;
+
+                let moved = false;
+                if (Math.abs(dr) === 1 && Math.abs(dc) === 1) {
+                  st.board[r][c] = sp;
+                  st.board[sr][sc] = null;
+                  moved = true;
+                } else if (Math.abs(dr) === 2 && Math.abs(dc) === 2) {
+                  const mr = (sr + r) / 2, mc = (sc + c) / 2;
+                  const mid = st.board[mr][mc];
+                  if (mid && mid.owner !== currentUser) {
+                    st.board[mr][mc] = null;
+                    st.board[r][c] = sp;
+                    st.board[sr][sc] = null;
+                    moved = true;
+                  }
+                }
+                if (moved) {
+                  if ((sp.owner === st.p1 && r === 0) || (sp.owner === st.p2 && r === 7)) sp.king = true;
+                  gameUiTemp.sel = null;
+                  const opp = currentUser === st.p1 ? st.p2 : st.p1;
+                  const oppLeft = st.board.flat().some(x => x && x.owner === opp);
+                  if (!oppLeft) { game.status = "done"; game.winner = currentUser; }
+                  else game.turn = opp;
+                  commitGameUpdate(game);
+                }
+              }
+            });
+          }
+          grid.appendChild(sq);
+        }
+      }
+      el.appendChild(grid);
+    }
+
+    function renderChess(game, el) {
+      const st = game.state;
+      const canAct = game.status === "active" && game.turn === currentUser;
+      const icons = {
+        w: { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙" },
+        b: { K: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟" }
+      };
+      const grid = document.createElement("div");
+      grid.className = "game-board-grid";
+      grid.style.gridTemplateColumns = "repeat(8, 42px)";
+
+      function isPathClear(r1, c1, r2, c2) {
+        const sr = Math.sign(r2 - r1), sc = Math.sign(c2 - c1);
+        let r = r1 + sr, c = c1 + sc;
+        while (r !== r2 || c !== c2) {
+          if (st.board[r][c]) return false;
+          r += sr; c += sc;
+        }
+        return true;
+      }
+
+      function canChessMove(r1, c1, r2, c2) {
+        const p = st.board[r1][c1];
+        const target = st.board[r2][c2];
+        if (!p || (target && target.owner === p.owner)) return false;
+        const dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc);
+        if (p.type === "P") {
+          const dir = p.side === "w" ? -1 : 1;
+          const startRow = p.side === "w" ? 6 : 1;
+          if (dc === 0 && !target && dr === dir) return true;
+          if (dc === 0 && !target && r1 === startRow && dr === 2 * dir && !st.board[r1 + dir][c1]) return true;
+          if (adc === 1 && dr === dir && target) return true;
+          return false;
+        }
+        if (p.type === "R") return (dr === 0 || dc === 0) && isPathClear(r1, c1, r2, c2);
+        if (p.type === "B") return adr === adc && isPathClear(r1, c1, r2, c2);
+        if (p.type === "Q") return (dr === 0 || dc === 0 || adr === adc) && isPathClear(r1, c1, r2, c2);
+        if (p.type === "N") return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
+        if (p.type === "K") return adr <= 1 && adc <= 1;
+        return false;
+      }
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement("div");
+          sq.className = "board-sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+          if (gameUiTemp.sel && gameUiTemp.sel.r === r && gameUiTemp.sel.c === c) sq.classList.add("selected");
+          const p = st.board[r][c];
+          if (p) sq.textContent = icons[p.side][p.type];
+
+          if (canAct) {
+            sq.addEventListener("click", () => {
+              if (p && p.owner === currentUser) {
+                gameUiTemp.sel = { r: r, c: c };
+                renderActiveGameArena();
+                return;
+              }
+              if (gameUiTemp.sel) {
+                const sr = gameUiTemp.sel.r, sc = gameUiTemp.sel.c;
+                if (canChessMove(sr, sc, r, c)) {
+                  const captured = st.board[r][c];
+                  const moving = st.board[sr][sc];
+                  if (moving.type === "P" && (r === 0 || r === 7)) moving.type = "Q";
+                  st.board[r][c] = moving;
+                  st.board[sr][sc] = null;
+                  gameUiTemp.sel = null;
+                  if (captured && captured.type === "K") {
+                    game.status = "done";
+                    game.winner = currentUser;
+                  } else {
+                    game.turn = currentUser === st.p1 ? st.p2 : st.p1;
+                  }
+                  commitGameUpdate(game);
+                }
+              }
+            });
+          }
+          grid.appendChild(sq);
+        }
+      }
+      el.appendChild(grid);
+    }
+
+    function renderBattleship(game, el) {
+      const st = game.state;
+      const opp = currentUser === st.p1 ? st.p2 : st.p1;
+      const myFleet = st.fleets[currentUser] || st.fleets[st.p1];
+      const oppFleet = st.fleets[opp] || st.fleets[st.p2];
+      const myShots = st.shots[currentUser] || st.shots[st.p1];
+      const oppShots = st.shots[opp] || st.shots[st.p2];
+      const canAct = game.status === "active" && game.turn === currentUser;
+
+      const wrap = document.createElement("div");
+      wrap.className = "bs-grids";
+
+      const targetBox = document.createElement("div");
+      targetBox.innerHTML = '<div class="field-label" style="text-align:center;">Target Radar (' + opp + ')</div>';
+      const tGrid = document.createElement("div");
+      tGrid.className = "game-board-grid";
+      tGrid.style.gridTemplateColumns = "repeat(8, 34px)";
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = document.createElement("div");
+          const s = myShots[r][c];
+          cell.className = "bs-cell" + (s === 2 ? " hit" : s === 1 ? " miss" : "");
+          cell.textContent = s === 2 ? "💥" : s === 1 ? "•" : "";
+          if (canAct && s === 0) {
+            cell.addEventListener("click", () => {
+              const isHit = oppFleet[r][c] === 1;
+              myShots[r][c] = isHit ? 2 : 1;
+              let totalShips = 0, totalHits = 0;
+              for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+                if (oppFleet[i][j] === 1) totalShips++;
+                if (myShots[i][j] === 2) totalHits++;
+              }
+              if (totalHits >= totalShips) {
+                game.status = "done";
+                game.winner = currentUser;
+              } else {
+                game.turn = opp;
+              }
+              commitGameUpdate(game);
+            });
+          }
+          tGrid.appendChild(cell);
+        }
+      }
+      targetBox.appendChild(tGrid);
+
+      const fleetBox = document.createElement("div");
+      fleetBox.innerHTML = '<div class="field-label" style="text-align:center;">Your Fleet (' + currentUser + ')</div>';
+      const fGrid = document.createElement("div");
+      fGrid.className = "game-board-grid";
+      fGrid.style.gridTemplateColumns = "repeat(8, 34px)";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = document.createElement("div");
+          const hasShip = myFleet[r][c] === 1;
+          const shot = oppShots[r][c];
+          cell.className = "bs-cell" + (shot === 2 ? " hit" : shot === 1 ? " miss" : hasShip ? " ship" : "");
+          cell.textContent = shot === 2 ? "💥" : shot === 1 ? "•" : "";
+          fGrid.appendChild(cell);
+        }
+      }
+      fleetBox.appendChild(fGrid);
+
+      wrap.appendChild(targetBox);
+      wrap.appendChild(fleetBox);
+      el.appendChild(wrap);
+    }
+
+    function renderScrabble(game, el) {
+      const st = game.state;
+      const canAct = game.status === "active" && game.turn === currentUser;
+      const pts = { A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10 };
+      if (!gameUiTemp.placed) gameUiTemp.placed = [];
+
+      const scoreBar = document.createElement("div");
+      scoreBar.style.textAlign = "center";
+      scoreBar.style.fontSize = "13px";
+      scoreBar.textContent = st.p1 + ": " + st.scores[st.p1] + " pts  |  " + st.p2 + ": " + st.scores[st.p2] + " pts  |  Tiles left: " + st.bag.length;
+      el.appendChild(scoreBar);
+
+      const grid = document.createElement("div");
+      grid.className = "scrabble-grid";
+      for (let r = 0; r < 11; r++) {
+        for (let c = 0; c < 11; c++) {
+          const cell = document.createElement("div");
+          const isTW = (r === 0 || r === 10 || r === 5) && (c === 0 || c === 10 || c === 5);
+          const isDL = !isTW && ((r + c) % 4 === 0);
+          const placedNow = gameUiTemp.placed.find(x => x.r === r && x.c === c);
+          const letter = placedNow ? placedNow.letter : st.board[r][c];
+          cell.className = "scr-cell" + (letter ? " placed" : isTW ? " tw" : isDL ? " dl" : "");
+          cell.textContent = letter || (isTW ? "TW" : isDL ? "DL" : "");
+
+          if (canAct && !st.board[r][c] && !placedNow) {
+            cell.addEventListener("click", () => {
+              if (gameUiTemp.rackIdx === undefined || gameUiTemp.rackIdx === null) return;
+              const rack = st.racks[currentUser];
+              const ch = rack.splice(gameUiTemp.rackIdx, 1)[0];
+              gameUiTemp.placed.push({ r: r, c: c, letter: ch });
+              gameUiTemp.rackIdx = null;
+              renderActiveGameArena();
+            });
+          }
+          grid.appendChild(cell);
+        }
+      }
+      el.appendChild(grid);
+
+      const myRack = st.racks[currentUser] || [];
+      const rackEl = document.createElement("div");
+      rackEl.className = "scr-rack";
+      myRack.forEach((ch, idx) => {
+        const tile = document.createElement("div");
+        tile.className = "scr-tile" + (gameUiTemp.rackIdx === idx ? " selected" : "");
+        tile.textContent = ch;
+        if (canAct) {
+          tile.addEventListener("click", () => {
+            gameUiTemp.rackIdx = idx;
+            renderActiveGameArena();
+          });
+        }
+        rackEl.appendChild(tile);
+      });
+      el.appendChild(rackEl);
+
+      if (canAct) {
+        const btns = document.createElement("div");
+        btns.className = "pin-actions";
+        const submitBtn = document.createElement("button");
+        submitBtn.type = "button";
+        submitBtn.className = "bmo-btn bmo-btn-green";
+        submitBtn.textContent = "Submit Word";
+        submitBtn.addEventListener("click", () => {
+          if (gameUiTemp.placed.length === 0) return;
+          let turnPts = 0;
+          gameUiTemp.placed.forEach(p => {
+            st.board[p.r][p.c] = p.letter;
+            const isTW = (p.r === 0 || p.r === 10 || p.r === 5) && (p.c === 0 || p.c === 10 || p.c === 5);
+            const isDL = !isTW && ((p.r + p.c) % 4 === 0);
+            let lp = pts[p.letter] || 1;
+            if (isDL) lp *= 2;
+            if (isTW) lp *= 3;
+            turnPts += lp;
+          });
+          st.scores[currentUser] += turnPts;
+          while (st.racks[currentUser].length < 7 && st.bag.length > 0) {
+            st.racks[currentUser].push(st.bag.pop());
+          }
+          gameUiTemp.placed = [];
+          gameUiTemp.rackIdx = null;
+          game.turn = currentUser === st.p1 ? st.p2 : st.p1;
+          if (st.bag.length === 0 && st.racks[currentUser].length === 0) {
+            game.status = "done";
+            game.winner = st.scores[st.p1] >= st.scores[st.p2] ? st.p1 : st.p2;
+          }
+          commitGameUpdate(game);
+        });
+
+        const passBtn = document.createElement("button");
+        passBtn.type = "button";
+        passBtn.className = "bmo-btn bmo-btn-muted";
+        passBtn.textContent = "Recall / Pass Turn";
+        passBtn.addEventListener("click", () => {
+          if (gameUiTemp.placed.length > 0) {
+            gameUiTemp.placed.forEach(p => st.racks[currentUser].push(p.letter));
+            gameUiTemp.placed = [];
+            renderActiveGameArena();
+          } else {
+            game.turn = currentUser === st.p1 ? st.p2 : st.p1;
+            commitGameUpdate(game);
+          }
+        });
+        btns.appendChild(submitBtn);
+        btns.appendChild(passBtn);
+        el.appendChild(btns);
+      }
+    }
+
+    function renderConnect4(game, el) {
+      const st = game.state;
+      const canAct = game.status === "active" && game.turn === currentUser;
+      const grid = document.createElement("div");
+      grid.className = "c4-grid";
+
+      function checkC4Win(g, player) {
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
+          if (g[r][c] !== player) continue;
+          if (c + 3 < 7 && g[r][c+1] === player && g[r][c+2] === player && g[r][c+3] === player) return true;
+          if (r + 3 < 6 && g[r+1][c] === player && g[r+2][c] === player && g[r+3][c] === player) return true;
+          if (r + 3 < 6 && c + 3 < 7 && g[r+1][c+1] === player && g[r+2][c+2] === player && g[r+3][c+3] === player) return true;
+          if (r + 3 < 6 && c - 3 >= 0 && g[r+1][c-1] === player && g[r+2][c-2] === player && g[r+3][c-3] === player) return true;
+        }
+        return false;
+      }
+
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 7; c++) {
+          const cell = document.createElement("div");
+          cell.className = "c4-cell";
+          const owner = st.grid[r][c];
+          if (owner) cell.style.backgroundColor = userColors[owner] || (owner === st.p1 ? "#ef4444" : "#fbbf24");
+          if (canAct) {
+            cell.addEventListener("click", () => {
+              let targetRow = -1;
+              for (let rr = 5; rr >= 0; rr--) { if (!st.grid[rr][c]) { targetRow = rr; break; } }
+              if (targetRow === -1) return;
+              st.grid[targetRow][c] = currentUser;
+              if (checkC4Win(st.grid, currentUser)) { game.status = "done"; game.winner = currentUser; }
+              else if (st.grid.flat().every(Boolean)) { game.status = "done"; game.winner = "Tie!"; }
+              else game.turn = currentUser === st.p1 ? st.p2 : st.p1;
+              commitGameUpdate(game);
+            });
+          }
+          grid.appendChild(cell);
+        }
+      }
+      el.appendChild(grid);
+    }
+
+    function renderTicTacToe(game, el) {
+      const st = game.state;
+      const canAct = game.status === "active" && game.turn === currentUser;
+      const grid = document.createElement("div");
+      grid.className = "ttt-grid";
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+      st.board.forEach((val, idx) => {
+        const cell = document.createElement("div");
+        cell.className = "ttt-cell";
+        cell.textContent = val;
+        if (canAct && !val) {
+          cell.addEventListener("click", () => {
+            const sym = currentUser === st.p1 ? "X" : "O";
+            st.board[idx] = sym;
+            if (wins.some(w => w.every(i => st.board[i] === sym))) { game.status = "done"; game.winner = currentUser; }
+            else if (st.board.every(Boolean)) { game.status = "done"; game.winner = "Tie!"; }
+            else game.turn = currentUser === st.p1 ? st.p2 : st.p1;
+            commitGameUpdate(game);
+          });
+        }
+        grid.appendChild(cell);
+      });
+      el.appendChild(grid);
+    }
+
+    function renderHangman(game, el) {
+      const st = game.state;
+      const masked = st.word.split("").map(ch => ch === " " ? "  " : (st.guessed.includes(ch) ? ch : "_")).join(" ");
+      const info = document.createElement("div");
+      info.style.textAlign = "center";
+      info.innerHTML = '<div style="font-size:12px;color:#9ca3af;margin-bottom:6px;">Set by ' + st.setter + ' • Wrong guesses: ' + st.wrong + ' / 6</div>' +
+        '<div style="font-size:26px;font-weight:800;letter-spacing:4px;margin:12px 0;">' + masked + '</div>';
+      el.appendChild(info);
+
+      if (game.status === "active") {
+        const kbd = document.createElement("div");
+        kbd.className = "hm-kbd";
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(ch => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hm-key";
+          btn.textContent = ch;
+          btn.disabled = st.guessed.includes(ch) || currentUser === st.setter;
+          btn.addEventListener("click", () => {
+            st.guessed.push(ch);
+            if (!st.word.includes(ch)) st.wrong++;
+            const allFound = st.word.replace(/ /g, "").split("").every(c => st.guessed.includes(c));
+            if (allFound) { game.status = "done"; game.winner = currentUser; }
+            else if (st.wrong >= 6) { game.status = "done"; game.winner = st.setter + " (" + st.word + ")"; }
+            commitGameUpdate(game);
+          });
+          kbd.appendChild(btn);
+        });
+        el.appendChild(kbd);
+      }
+    }
+
+    function renderWordSearch(game, el) {
+      const st = game.state;
+      const grid = document.createElement("div");
+      grid.className = "ws-grid";
+
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const cell = document.createElement("div");
+          const key = r + "," + c;
+          const isFound = st.foundCells.includes(key);
+          const isSel = gameUiTemp.wsStart && gameUiTemp.wsStart.r === r && gameUiTemp.wsStart.c === c;
+          cell.className = "ws-cell" + (isFound ? " found" : isSel ? " selected" : "");
+          cell.textContent = st.grid[r][c];
+          if (game.status === "active") {
+            cell.addEventListener("click", () => {
+              if (!gameUiTemp.wsStart) {
+                gameUiTemp.wsStart = { r: r, c: c };
+                renderActiveGameArena();
+                return;
+              }
+              const sr = gameUiTemp.wsStart.r, sc = gameUiTemp.wsStart.c;
+              gameUiTemp.wsStart = null;
+              const dr = Math.sign(r - sr), dc = Math.sign(c - sc);
+              const len = Math.max(Math.abs(r - sr), Math.abs(c - sc)) + 1;
+              if ((dr === 0 || dc === 0 || Math.abs(r - sr) === Math.abs(c - sc)) && len > 1) {
+                let word = "", cells = [];
+                for (let i = 0; i < len; i++) {
+                  const rr = sr + dr * i, cc = sc + dc * i;
+                  word += st.grid[rr][cc];
+                  cells.push(rr + "," + cc);
+                }
+                const rev = word.split("").reverse().join("");
+                const match = st.words.find(w => (w === word || w === rev) && !st.found[w]);
+                if (match) {
+                  st.found[match] = currentUser;
+                  st.foundCells = Array.from(new Set(st.foundCells.concat(cells)));
+                  if (Object.keys(st.found).length === st.words.length) {
+                    game.status = "done";
+                    game.winner = currentUser;
+                  }
+                  commitGameUpdate(game);
+                  return;
+                }
+              }
+              renderActiveGameArena();
+            });
+          }
+          grid.appendChild(cell);
+        }
+      }
+      el.appendChild(grid);
+
+      const wordsBar = document.createElement("div");
+      wordsBar.className = "ws-words";
+      st.words.forEach(w => {
+        const pill = document.createElement("span");
+        pill.className = "ws-word-pill" + (st.found[w] ? " done" : "");
+        pill.textContent = w + (st.found[w] ? " (" + st.found[w] + ")" : "");
+        wordsBar.appendChild(pill);
+      });
+      el.appendChild(wordsBar);
+    }
+
+    function renderMonopoly(game, el) {
+      const st = game.state;
+      const canAct = game.status === "active" && game.turn === currentUser;
+
+      const status = document.createElement("div");
+      status.style.fontSize = "13px";
+      status.innerHTML = st.players.map(p => "<strong>" + st.tokens[p] + " " + p + ":</strong> $" + st.cash[p]).join(" &nbsp;|&nbsp; ") +
+        '<div style="color:#93c5fd;margin-top:4px;">' + st.log + '</div>';
+      el.appendChild(status);
+
+      const board = document.createElement("div");
+      board.className = "mono-board";
+      st.spaces.forEach((sp, idx) => {
+        const box = document.createElement("div");
+        box.className = "mono-space";
+        const owner = st.owners[idx];
+        if (owner) box.style.borderColor = userColors[owner] || "#4fc3f7";
+        const tokensHere = st.players.filter(p => st.pos[p] === idx).map(p => st.tokens[p]).join(" ");
+        box.innerHTML = '<div class="mono-space-name">' + sp.name + '</div>' +
+          '<div class="mono-space-sub">' + (sp.price ? (owner ? "Owned: " + owner + " ($" + sp.rent + ")" : "Buy $" + sp.price) : "") + '</div>' +
+          '<div class="mono-tokens">' + tokensHere + '</div>';
+        board.appendChild(box);
+      });
+      el.appendChild(board);
+
+      if (canAct) {
+        const actions = document.createElement("div");
+        actions.className = "pin-actions";
+        const rollBtn = document.createElement("button");
+        rollBtn.type = "button";
+        rollBtn.className = "bmo-btn bmo-btn-green";
+        rollBtn.textContent = "Roll Dice";
+        rollBtn.addEventListener("click", () => {
+          const d = Math.floor(Math.random() * 6) + 1;
+          const prev = st.pos[currentUser];
+          const next = (prev + d) % st.spaces.length;
+          st.pos[currentUser] = next;
+          let msg = currentUser + " rolled " + d + " → " + st.spaces[next].name + ".";
+          if (next < prev) { st.cash[currentUser] += 200; msg += " Passed START (+$200)!"; }
+          const sp = st.spaces[next];
+          if (sp.type === "tax") { st.cash[currentUser] -= sp.rent; msg += " Paid $" + sp.rent + " Snack Tax!"; }
+          else if (sp.type === "card") { const bonus = 100; st.cash[currentUser] += bonus; msg += " Mystery Card: +$" + bonus + "!"; }
+          else if (sp.type === "prop" && st.owners[next] && st.owners[next] !== currentUser) {
+            const o = st.owners[next];
+            st.cash[currentUser] -= sp.rent;
+            st.cash[o] += sp.rent;
+            msg += " Paid $" + sp.rent + " rent to " + o + ".";
+          }
+          st.log = msg;
+          if (st.cash[currentUser] <= 0) {
+            game.status = "done";
+            game.winner = st.players.find(p => p !== currentUser);
+          } else {
+            game.turn = st.players.find(p => p !== currentUser);
+          }
+          commitGameUpdate(game);
+        });
+        actions.appendChild(rollBtn);
+
+        const curIdx = st.pos[currentUser];
+        const curSp = st.spaces[curIdx];
+        if (curSp.type === "prop" && !st.owners[curIdx] && st.cash[currentUser] >= curSp.price) {
+          const buyBtn = document.createElement("button");
+          buyBtn.type = "button";
+          buyBtn.className = "bmo-btn bmo-btn-blue";
+          buyBtn.textContent = "Buy " + curSp.name + " ($" + curSp.price + ")";
+          buyBtn.addEventListener("click", () => {
+            st.cash[currentUser] -= curSp.price;
+            st.owners[curIdx] = currentUser;
+            st.log = currentUser + " bought " + curSp.name + "!";
+            commitGameUpdate(game);
+          });
+          actions.appendChild(buyBtn);
+        }
+        el.appendChild(actions);
+      }
+    }
+
+    function renderBlackjack(game, el) {
+      const st = game.state;
+      const pScore = bjScore(st.player);
+      const dScore = bjScore(st.dealer);
+
+      const info = document.createElement("div");
+      info.style.textAlign = "center";
+      info.innerHTML = '<div style="font-size:14px;font-weight:700;color:#fbbf24;">Chips: $' + st.chips + ' • Bet: $' + st.bet + '</div>';
+      el.appendChild(info);
+
+      const dLabel = document.createElement("div");
+      dLabel.className = "field-label";
+      dLabel.style.textAlign = "center";
+      dLabel.style.marginTop = "10px";
+      dLabel.textContent = "Dealer" + (st.phase === "done" ? " (" + dScore + ")" : "");
+      el.appendChild(dLabel);
+
+      const dRow = document.createElement("div");
+      dRow.className = "bj-cards";
+      st.dealer.forEach((c, idx) => {
+        const card = document.createElement("div");
+        if (st.phase === "play" && idx === 1) {
+          card.className = "bj-card back";
+          card.textContent = "?";
+        } else {
+          card.className = "bj-card" + ((c.s === "♥" || c.s === "♦") ? " red" : "");
+          card.textContent = c.r + c.s;
+        }
+        dRow.appendChild(card);
+      });
+      el.appendChild(dRow);
+
+      const pLabel = document.createElement("div");
+      pLabel.className = "field-label";
+      pLabel.style.textAlign = "center";
+      pLabel.textContent = currentUser + " (" + pScore + ")";
+      el.appendChild(pLabel);
+
+      const pRow = document.createElement("div");
+      pRow.className = "bj-cards";
+      st.player.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "bj-card" + ((c.s === "♥" || c.s === "♦") ? " red" : "");
+        card.textContent = c.r + c.s;
+        pRow.appendChild(card);
+      });
+      el.appendChild(pRow);
+
+      const msgEl = document.createElement("div");
+      msgEl.style.textAlign = "center";
+      msgEl.style.fontWeight = "700";
+      msgEl.style.margin = "8px 0";
+      msgEl.textContent = st.msg;
+      el.appendChild(msgEl);
+
+      const btns = document.createElement("div");
+      btns.className = "pin-actions";
+      if (st.phase === "play") {
+        const hitBtn = document.createElement("button");
+        hitBtn.type = "button";
+        hitBtn.className = "bmo-btn bmo-btn-green";
+        hitBtn.textContent = "Hit";
+        hitBtn.addEventListener("click", () => {
+          st.player.push(drawBjCard(st.deck));
+          const s = bjScore(st.player);
+          if (s > 21) { st.phase = "done"; st.chips -= st.bet; st.msg = "Bust! Dealer wins."; }
+          commitGameUpdate(game);
+        });
+
+        const standBtn = document.createElement("button");
+        standBtn.type = "button";
+        standBtn.className = "bmo-btn bmo-btn-blue";
+        standBtn.textContent = "Stand";
+        standBtn.addEventListener("click", () => {
+          while (bjScore(st.dealer) < 17) st.dealer.push(drawBjCard(st.deck));
+          const ds = bjScore(st.dealer), ps = bjScore(st.player);
+          st.phase = "done";
+          if (ds > 21 || ps > ds) { st.chips += st.bet; st.msg = "You win +$" + st.bet + "!"; }
+          else if (ps === ds) { st.msg = "Push (Tie)!"; }
+          else { st.chips -= st.bet; st.msg = "Dealer wins."; }
+          commitGameUpdate(game);
+        });
+        btns.appendChild(hitBtn);
+        btns.appendChild(standBtn);
+      } else {
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "bmo-btn bmo-btn-amber";
+        nextBtn.textContent = "Deal Next Hand";
+        nextBtn.addEventListener("click", () => {
+          st.player = [drawBjCard(st.deck), drawBjCard(st.deck)];
+          st.dealer = [drawBjCard(st.deck), drawBjCard(st.deck)];
+          st.phase = "play";
+          st.msg = "Hit or Stand?";
+          commitGameUpdate(game);
+        });
+        btns.appendChild(nextBtn);
+      }
+      el.appendChild(btns);
     }
 
     // ===================== DAD'S ADMIN PIN RESET PORTAL =====================
+
     let adminResetTargetUser = null;
     let adminResetToken = null;
 
@@ -1561,9 +4183,7 @@
       try {
         const cleanUrl = window.location.href.split("?")[0];
         window.history.replaceState({}, document.title, cleanUrl);
-      } catch (err) {
-        // Ignore history restrictions
-      }
+      } catch (err) {}
       const savedUser = loadValidSession();
       if (savedUser) {
         enterDashboardAs(savedUser);
@@ -1584,6 +4204,9 @@
     }
 
     populateUserDropdown();
+    populateEventAlertCheckboxes();
+    initPollChoiceInputs();
+    document.getElementById("eventDateInput").value = selectedCalDate;
     runBmonianEncode();
 
     const isResetView = checkAdminResetRoute();
