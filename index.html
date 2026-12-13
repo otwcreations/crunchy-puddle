@@ -617,8 +617,9 @@
     }
     .cal-weekdays, .cal-days {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
+      width: 100%;
     }
     .cal-weekday {
       text-align: center;
@@ -626,13 +627,16 @@
       font-weight: 700;
       color: #9ca3af;
       padding-bottom: 6px;
+      min-width: 0;
     }
     .cal-day {
-      min-height: 68px;
+      min-width: 0;
+      min-height: 76px;
+      overflow: hidden;
       background: #13161c;
       border: 1px solid #2a303c;
       border-radius: 8px;
-      padding: 6px;
+      padding: 5px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -664,14 +668,70 @@
       flex-wrap: wrap;
       gap: 3px;
     }
-    .cal-event-pill {
+    .cal-mini-card {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      background: #1e222b;
+      border: 1px solid #2e3442;
+      border-left: 3px solid #4fc3f7;
+      border-radius: 5px;
+      padding: 3px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .cal-mini-title {
       font-size: 10px;
-      padding: 2px 5px;
-      border-radius: 4px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #f3f4f6;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+    .cal-mini-meta {
+      font-size: 9px;
+      line-height: 1.15;
+      color: #9ca3af;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 100%;
+    }
+    .cal-mini-card.is-compact {
+      padding: 2px 4px;
+    }
+    .cal-mini-card.is-compact .cal-mini-title {
+      display: block;
+      white-space: nowrap;
+      -webkit-line-clamp: unset;
+    }
+    .cal-mini-card.is-dense {
+      padding: 1px 4px;
+    }
+    .cal-mini-card.is-dense .cal-mini-title {
+      font-size: 9px;
+      display: block;
+      white-space: nowrap;
+      -webkit-line-clamp: unset;
+    }
+    .cal-mini-more {
+      font-size: 9px;
+      font-weight: 700;
+      color: #9ca3af;
+      text-align: center;
+      padding-top: 1px;
+    }
+    @media (max-width: 640px) {
+      .cal-weekdays, .cal-days { gap: 3px; }
+      .cal-day { padding: 3px; min-height: 64px; gap: 3px; }
+      .cal-day-num { font-size: 11px; }
+      .cal-mini-card { padding: 2px 3px; }
+      .cal-mini-title { font-size: 9px; }
+      .cal-mini-meta { font-size: 8px; }
     }
     .event-list {
       display: flex;
@@ -1435,7 +1495,7 @@
 
             <div>
               <label class="field-label" for="boardMsgInput">Message</label>
-              <textarea id="boardMsgInput" maxlength="500" placeholder="Write a message..." onkeydown="handleBoardKeydown(event)"></textarea>
+              <textarea id="boardMsgInput" placeholder="Write a message..." onkeydown="handleBoardKeydown(event)"></textarea>
             </div>
 
             <div class="composer-footer">
@@ -1605,9 +1665,9 @@
           <div class="dream-composer">
             <div>
               <label class="field-label" for="dreamTextInput">Describe Your Dream or Goal</label>
-              <textarea id="dreamTextInput" maxlength="300" placeholder="Anything you can dream of..."></textarea>
+              <textarea id="dreamTextInput" placeholder="e.g., Hike to the top of a snowy mountain at sunrise and build a cozy cabin..."></textarea>
             </div>
-            <button type="button" class="bmo-btn bmo-btn-purple" style="width:auto;margin-top:0;padding:12px 18px;" onclick="postDream()">Post</button>
+            <button type="button" class="bmo-btn bmo-btn-purple" style="width:auto;margin-top:0;padding:12px 18px;" onclick="postDream()">Post &amp; Generate AI Image</button>
           </div>
           <div id="dreamStatusBanner" class="status-banner"></div>
         </div>
@@ -2532,21 +2592,50 @@
         num.textContent = d;
         dayCell.appendChild(num);
 
-        const dayEvents = familyEvents.filter(ev => normalizeDateStr(ev.date) === iso);
-        dayEvents.slice(0, 2).forEach(ev => {
-          const pill = document.createElement("div");
-          pill.className = "cal-event-pill";
+        const dayEvents = familyEvents
+          .filter(ev => normalizeDateStr(ev.date) === iso)
+          .sort((a, b) => normalizeTimeStr(a.time).localeCompare(normalizeTimeStr(b.time)));
+
+        const count = dayEvents.length;
+        const maxVisible = count >= 4 ? 2 : 3;
+
+        dayEvents.slice(0, maxVisible).forEach(ev => {
+          const card = document.createElement("div");
+          const modeClass = count === 1 ? "" : (count === 2 ? " is-compact" : " is-dense");
+          card.className = "cal-mini-card" + modeClass;
           const c = userColors[ev.author] || DEFAULT_COLORS[ev.author] || "#2563eb";
-          pill.style.backgroundColor = c;
-          pill.style.color = getContrastTextColor(c);
-          pill.textContent = ev.title;
-          dayCell.appendChild(pill);
+          card.style.borderLeftColor = c;
+          card.title = ev.title + (ev.time ? " (" + formatEventTime(ev.time) + ")" : "");
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "cal-mini-title";
+          titleEl.textContent = ev.title;
+          card.appendChild(titleEl);
+
+          if (count === 1) {
+            const metaParts = [];
+            if (ev.time) metaParts.push(formatEventTime(ev.time));
+            if (ev.author) metaParts.push(ev.author);
+            if (metaParts.length) {
+              const metaEl = document.createElement("div");
+              metaEl.className = "cal-mini-meta";
+              metaEl.textContent = metaParts.join(" · ");
+              card.appendChild(metaEl);
+            }
+          } else if (count === 2 && ev.time) {
+            const metaEl = document.createElement("div");
+            metaEl.className = "cal-mini-meta";
+            metaEl.textContent = formatEventTime(ev.time);
+            card.appendChild(metaEl);
+          }
+
+          dayCell.appendChild(card);
         });
-        if (dayEvents.length > 2) {
+
+        if (count > maxVisible) {
           const more = document.createElement("div");
-          more.style.fontSize = "10px";
-          more.style.color = "#9ca3af";
-          more.textContent = "+" + (dayEvents.length - 2) + " more";
+          more.className = "cal-mini-more";
+          more.textContent = "+" + (count - maxVisible) + " more";
           dayCell.appendChild(more);
         }
 
