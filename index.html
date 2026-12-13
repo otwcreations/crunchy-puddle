@@ -1270,31 +1270,42 @@
       display: flex;
       flex-wrap: nowrap;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       width: 100%;
-      max-width: 340px;
+      max-width: 390px;
       margin: 10px auto;
     }
     .scr-tile {
       flex: 1 1 0;
       min-width: 0;
-      max-width: 44px;
-      height: 42px;
+      max-width: 40px;
+      height: 40px;
       background: #fde68a;
       color: #111827;
       border-radius: 6px;
       font-weight: 800;
-      font-size: clamp(14px, 4.2vw, 18px);
+      font-size: clamp(12px, 3.6vw, 17px);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       border: 2px solid transparent;
     }
+    .scr-tile.used { opacity: 0.25; pointer-events: none; }
+    .scr-cell.wild { background: #ddd6fe; color: #3b0764; }
+    .scr-wild-picker {
+      background: #13161c;
+      border: 1px solid #4fc3f7;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 8px auto;
+      max-width: 390px;
+      text-align: center;
+    }
     @media (max-width: 640px) {
       .scrabble-grid { max-width: 310px; padding: 3px; gap: 1px; }
-      .scr-rack { max-width: 310px; gap: 3px; }
-      .scr-tile { height: 38px; }
+      .scr-rack { max-width: 310px; gap: 2px; }
+      .scr-tile { height: 36px; border-radius: 4px; }
     }
     .scr-tile.selected { border-color: #4fc3f7; transform: translateY(-3px); }
 
@@ -3630,12 +3641,12 @@
     }
 
     function initScrabbleState(players) {
-      const dist = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
+      const dist = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ????????";
       const bag = dist.split("").sort(() => Math.random() - 0.5);
       const racks = {};
       const scores = {};
       players.forEach(p => {
-        racks[p] = bag.splice(0, 7);
+        racks[p] = bag.splice(0, 9);
         scores[p] = 0;
       });
       const board = Array.from({ length: 11 }, () => Array(11).fill(""));
@@ -4255,6 +4266,9 @@
       if (pgInput && (document.activeElement === pgInput || pgInput.value.trim().length > 0)) {
         return;
       }
+      if ((gameUiTemp.placed && gameUiTemp.placed.length > 0) || gameUiTemp.pendingWild) {
+        return;
+      }
 
       let game = familyGames.find(g => g.id === activeGameId);
       if (game && game.status === "done") {
@@ -4572,7 +4586,7 @@
       scoreBar.style.textAlign = "center";
       scoreBar.style.fontSize = "13px";
       const pList = st.players || [st.p1, st.p2];
-      scoreBar.textContent = pList.map(p => p + ": " + (st.scores[p] || 0) + " pts").join("  |  ") + "  |  Tiles left: " + st.bag.length;
+      scoreBar.textContent = pList.map(p => p + ": " + (st.scores[p] || 0) + " pts").join("  |  ") + "  |  Pot: " + st.bag.length;
       el.appendChild(scoreBar);
 
       const grid = document.createElement("div");
@@ -4584,15 +4598,22 @@
           const isDL = !isTW && ((r + c) % 4 === 0);
           const placedNow = gameUiTemp.placed.find(x => x.r === r && x.c === c);
           const letter = placedNow ? placedNow.letter : st.board[r][c];
-          cell.className = "scr-cell" + (letter ? " placed" : isTW ? " tw" : isDL ? " dl" : "");
+          cell.className = "scr-cell" + (letter ? " placed" : isTW ? " tw" : isDL ? " dl" : "") + (placedNow && placedNow.isWild ? " wild" : "");
           cell.textContent = letter || (isTW ? "TW" : isDL ? "DL" : "");
 
           if (canAct && !st.board[r][c] && !placedNow) {
             cell.addEventListener("click", () => {
               if (gameUiTemp.rackIdx === undefined || gameUiTemp.rackIdx === null) return;
-              const rack = st.racks[currentUser];
-              const ch = rack.splice(gameUiTemp.rackIdx, 1)[0];
-              gameUiTemp.placed.push({ r: r, c: c, letter: ch });
+              const rack = st.racks[currentUser] || [];
+              const ch = rack[gameUiTemp.rackIdx];
+              if (!ch) return;
+              if (ch === "?") {
+                gameUiTemp.pendingWild = { r: r, c: c, rackIdx: gameUiTemp.rackIdx };
+                gameUiTemp.rackIdx = null;
+                renderActiveGameArena();
+                return;
+              }
+              gameUiTemp.placed.push({ r: r, c: c, letter: ch, rackIdx: gameUiTemp.rackIdx, isWild: false });
               gameUiTemp.rackIdx = null;
               renderActiveGameArena();
             });
@@ -4602,14 +4623,42 @@
       }
       el.appendChild(grid);
 
+      if (canAct && gameUiTemp.pendingWild) {
+        const picker = document.createElement("div");
+        picker.className = "scr-wild-picker";
+        picker.innerHTML = '<div style="font-size:12px;font-weight:700;color:#4fc3f7;margin-bottom:6px;">Choose a letter for your ? tile:</div>';
+        const kbd = document.createElement("div");
+        kbd.className = "hm-kbd";
+        kbd.style.marginTop = "4px";
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(ch => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "hm-key";
+          b.textContent = ch;
+          b.addEventListener("click", () => {
+            const pw = gameUiTemp.pendingWild;
+            gameUiTemp.placed.push({ r: pw.r, c: pw.c, letter: ch, rackIdx: pw.rackIdx, isWild: true });
+            gameUiTemp.pendingWild = null;
+            renderActiveGameArena();
+          });
+          kbd.appendChild(b);
+        });
+        picker.appendChild(kbd);
+        el.appendChild(picker);
+      }
+
       const myRack = st.racks[currentUser] || [];
+      const usedIndices = new Set(gameUiTemp.placed.map(p => p.rackIdx));
+      if (gameUiTemp.pendingWild) usedIndices.add(gameUiTemp.pendingWild.rackIdx);
+
       const rackEl = document.createElement("div");
       rackEl.className = "scr-rack";
       myRack.forEach((ch, idx) => {
+        const isUsed = usedIndices.has(idx);
         const tile = document.createElement("div");
-        tile.className = "scr-tile" + (gameUiTemp.rackIdx === idx ? " selected" : "");
+        tile.className = "scr-tile" + (gameUiTemp.rackIdx === idx ? " selected" : "") + (isUsed ? " used" : "");
         tile.textContent = ch;
-        if (canAct) {
+        if (canAct && !isUsed) {
           tile.addEventListener("click", () => {
             gameUiTemp.rackIdx = idx;
             renderActiveGameArena();
@@ -4633,17 +4682,23 @@
             st.board[p.r][p.c] = p.letter;
             const isTW = (p.r === 0 || p.r === 10 || p.r === 5) && (p.c === 0 || p.c === 10 || p.c === 5);
             const isDL = !isTW && ((p.r + p.c) % 4 === 0);
-            let lp = pts[p.letter] || 1;
+            let lp = p.isWild ? 0 : (pts[p.letter] || 1);
             if (isDL) lp *= 2;
             if (isTW) lp *= 3;
             turnPts += lp;
           });
           st.scores[currentUser] += turnPts;
-          while (st.racks[currentUser].length < 7 && st.bag.length > 0) {
+
+          // Remove placed tiles from hand only at end of turn, then refill from pot to 9
+          const removeDesc = Array.from(new Set(gameUiTemp.placed.map(p => p.rackIdx))).sort((a, b) => b - a);
+          removeDesc.forEach(i => st.racks[currentUser].splice(i, 1));
+          while (st.racks[currentUser].length < 9 && st.bag.length > 0) {
             st.racks[currentUser].push(st.bag.pop());
           }
+
           gameUiTemp.placed = [];
           gameUiTemp.rackIdx = null;
+          gameUiTemp.pendingWild = null;
           const pListTurn = st.players || [st.p1, st.p2];
           game.turn = pListTurn[(pListTurn.indexOf(currentUser) + 1) % pListTurn.length];
           if (st.bag.length === 0 && st.racks[currentUser].length === 0) {
@@ -4658,9 +4713,10 @@
         passBtn.className = "bmo-btn bmo-btn-muted";
         passBtn.textContent = "Recall / Pass Turn";
         passBtn.addEventListener("click", () => {
-          if (gameUiTemp.placed.length > 0) {
-            gameUiTemp.placed.forEach(p => st.racks[currentUser].push(p.letter));
+          if (gameUiTemp.placed.length > 0 || gameUiTemp.pendingWild) {
             gameUiTemp.placed = [];
+            gameUiTemp.rackIdx = null;
+            gameUiTemp.pendingWild = null;
             renderActiveGameArena();
           } else {
             const pListPass = st.players || [st.p1, st.p2];
