@@ -3020,12 +3020,34 @@
         loadingEl.className = "dream-img-loading";
         loadingEl.textContent = "Generating AI dream image...";
 
+        function normalizeDreamImageUrl(rawUrl) {
+          if (!rawUrl) return "";
+          const m = String(rawUrl).match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]+)/);
+          if (m && m[1] && String(rawUrl).includes("drive.google.com")) {
+            return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000";
+          }
+          return rawUrl;
+        }
+
+        const primaryUrl = normalizeDreamImageUrl(dream.imageUrl);
+        const driveIdMatch = String(dream.imageUrl || "").match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]+)/);
+        const backupUrl = (driveIdMatch && driveIdMatch[1])
+          ? ("https://lh3.googleusercontent.com/d/" + driveIdMatch[1] + "=w1000")
+          : "";
+
         const img = document.createElement("img");
         img.alt = dream.text;
         img.loading = "lazy";
-        img.src = dream.imageUrl || makeFallbackDreamSvg(dream.text, userColors[dream.author] || "#7c3aed");
+        img.referrerPolicy = "no-referrer";
+        let triedBackup = false;
+        img.src = primaryUrl || makeFallbackDreamSvg(dream.text, userColors[dream.author] || "#7c3aed");
         img.addEventListener("load", () => { loadingEl.style.display = "none"; });
         img.addEventListener("error", () => {
+          if (!triedBackup && backupUrl && img.src !== backupUrl) {
+            triedBackup = true;
+            img.src = backupUrl;
+            return;
+          }
           loadingEl.style.display = "none";
           img.src = makeFallbackDreamSvg(dream.text, userColors[dream.author] || "#7c3aed");
         });
