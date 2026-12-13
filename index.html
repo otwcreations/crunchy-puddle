@@ -2074,7 +2074,7 @@
         renderEventAlerts();
         renderPolls();
         renderDreams();
-        renderGamesPage();
+        renderGamesPage(true);
       }
     }
 
@@ -4221,7 +4221,7 @@
       switchGamesSubTab("wall");
     }
 
-    function renderGamesPage() {
+    function renderGamesPage(fromSync) {
       const lobby = document.getElementById("gamesLobbyList");
       const turnBadge = document.getElementById("gamesTurnBadge");
       if (!lobby) return;
@@ -4258,18 +4258,20 @@
         });
       }
 
-      renderActiveGameArena();
+      renderActiveGameArena(fromSync);
       if (activeGamesSubTab === "wall") renderPostGameWall();
     }
 
-    function renderActiveGameArena() {
+    function renderActiveGameArena(fromSync) {
       const arena = document.getElementById("activeGameArena");
-      const pgInput = document.getElementById("postGameMsgInput");
-      if (pgInput && (document.activeElement === pgInput || pgInput.value.trim().length > 0)) {
-        return;
-      }
-      if ((gameUiTemp.placed && gameUiTemp.placed.length > 0) || gameUiTemp.pendingWild || (gameUiTemp.rackIdx !== null && gameUiTemp.rackIdx !== undefined)) {
-        return;
+      if (fromSync) {
+        const pgInput = document.getElementById("postGameMsgInput");
+        if (pgInput && (document.activeElement === pgInput || pgInput.value.trim().length > 0)) {
+          return;
+        }
+        if ((gameUiTemp.placed && gameUiTemp.placed.length > 0) || gameUiTemp.pendingWild || (gameUiTemp.rackIdx !== null && gameUiTemp.rackIdx !== undefined)) {
+          return;
+        }
       }
 
       let game = familyGames.find(g => g.id === activeGameId);
