@@ -428,7 +428,7 @@
 </head>
 <body>
   <header>
-    <div class="title">BMO Friendlyrobot &bull; Message Board &amp; Arduino</div>
+    <div class="title">The Totally Amazing Family Message Board</div>
     <div class="sub-badge" id="sync-status">Family Hub Ready</div>
   </header>
 
@@ -482,18 +482,6 @@
           <div id="boardStatus" class="status-banner"></div>
         </div>
       </section>
-
-      <!-- Right Column: Arduino Messenger + BMOnian Translator -->
-      <div class="side-stack">
-        <section class="card">
-          <div class="card-label">Send Message to Arduino</div>
-          <p class="msg-desc">Send a text message directly to the Arduino screen</p>
-          <div class="input-row">
-            <input type="text" id="msgInput" maxlength="240" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendPublicMsg()">
-            <button type="button" class="send-btn" onclick="sendPublicMsg()">Send</button>
-          </div>
-          <div id="msgStatus">Messages appear on the Arduino within 30 seconds</div>
-        </section>
 
         <section class="card">
           <div class="card-label">BMOnian Translator (Badlands)</div>
