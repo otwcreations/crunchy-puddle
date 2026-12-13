@@ -1431,7 +1431,7 @@
             <div class="card-label">BMO's Native Language</div>
             <div>
               <label class="field-label" for="bmoPlainIn">Text Entry Window</label>
-              <input type="text" id="bmoPlainIn" value="THINK FAST BMO" placeholder="Type text for BMO..." onkeydown="if(event.key==='Enter') runBmonianEncode()">
+              <input type="text" id="bmoPlainIn" value="BMO's Native Language" placeholder="Type text for BMO..." onkeydown="if(event.key==='Enter') runBmonianEncode()">
               <div style="margin-top:8px;">
                 <label class="field-label" for="bmoStyle">Output Style</label>
                 <select id="bmoStyle" onchange="runBmonianEncode()">
@@ -1608,12 +1608,12 @@
                 <option value="checkers">Checkers (2 Players)</option>
                 <option value="chess">Chess (2 Players)</option>
                 <option value="battleship">Battleship (2 Players)</option>
-                <option value="scrabble">Scrabble Word Tiles (2 Players)</option>
+                <option value="scrabble">Scrabble Word Tiles (2–4 Players)</option>
                 <option value="connect4">Connect 4 (2 Players)</option>
                 <option value="tictactoe">Tic-Tac-Toe (2 Players)</option>
                 <option value="hangman">Hangman (Family Challenge)</option>
                 <option value="wordsearch">Word Search (Puzzle)</option>
-                <option value="monopoly">BMO-opoly (2–4 Players)</option>
+                <option value="monopoly">BMO-opoly (2–6 Players)</option>
                 <option value="blackjack">Blackjack 21 (Solo / Chips)</option>
               </select>
             </div>
@@ -1621,6 +1621,11 @@
             <div class="auth-field" id="gameOpponentWrap">
               <label class="field-label" for="gameOpponentSelect">Opponent</label>
               <select id="gameOpponentSelect"></select>
+            </div>
+
+            <div class="auth-field" id="gameMultiOpponentsWrap" style="display:none;">
+              <label class="field-label">Select Opponents (1 or more)</label>
+              <div id="gameMultiOpponentsList" class="checkbox-grid"></div>
             </div>
 
             <div class="auth-field" id="gameExtraWrap" style="display:none;">
@@ -1751,6 +1756,24 @@
       return y + "-" + m + "-" + day;
     }
 
+    function normalizeDateStr(val) {
+      const s = String(val || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return toIsoDate(d);
+      return s;
+    }
+
+    function normalizeTimeStr(val) {
+      const s = String(val || "").trim();
+      if (/^\d{1,2}:\d{2}/.test(s)) return s.slice(0, 5);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+      return s || "All day";
+    }
+
     function hasBackend() {
       return Boolean(APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim().startsWith("https://"));
     }
@@ -1784,7 +1807,10 @@
         safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
       }
       if (Array.isArray(data.events)) {
-        familyEvents = data.events;
+        familyEvents = data.events.map(ev => Object.assign({}, ev, {
+          date: normalizeDateStr(ev.date),
+          time: normalizeTimeStr(ev.time)
+        }));
         safeSaveJSON(STORAGE_KEYS.EVENTS, familyEvents);
       }
       if (Array.isArray(data.polls)) {
@@ -2444,7 +2470,7 @@
         num.textContent = d;
         dayCell.appendChild(num);
 
-        const dayEvents = familyEvents.filter(ev => ev.date === iso);
+        const dayEvents = familyEvents.filter(ev => normalizeDateStr(ev.date) === iso);
         dayEvents.slice(0, 2).forEach(ev => {
           const pill = document.createElement("div");
           pill.className = "cal-event-pill";
@@ -2475,7 +2501,7 @@
       list.innerHTML = "";
 
       const matching = familyEvents
-        .filter(ev => ev.date === selectedCalDate)
+        .filter(ev => normalizeDateStr(ev.date) === selectedCalDate)
         .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
 
       if (matching.length === 0) {
@@ -2587,7 +2613,8 @@
 
       if (ev.alertTiming === "asap") return true;
 
-      const eventStart = new Date(ev.date + "T00:00:00");
+      const normDate = normalizeDateStr(ev.date);
+      const eventStart = new Date(normDate + "T00:00:00");
       if (isNaN(eventStart.getTime())) return false;
 
       const triggerTime = new Date(eventStart.getTime());
@@ -2638,10 +2665,10 @@
         goBtn.className = "mini-link-btn";
         goBtn.textContent = "View Event on Calendar";
         goBtn.addEventListener("click", () => {
-          const parts = ev.date.split("-");
+          const parts = normalizeDateStr(ev.date).split("-");
           calViewYear = parseInt(parts[0], 10);
           calViewMonth = parseInt(parts[1], 10) - 1;
-          selectedCalDate = ev.date;
+          selectedCalDate = normalizeDateStr(ev.date);
           highlightedEventId = ev.id;
           switchPage("calendar");
         });
@@ -3099,24 +3126,46 @@
 
     function populateGameOpponents() {
       const sel = document.getElementById("gameOpponentSelect");
-      if (!sel) return;
-      sel.innerHTML = "";
-      FAMILY_USERS.filter(u => u !== currentUser).forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        sel.appendChild(opt);
-      });
+      const multiList = document.getElementById("gameMultiOpponentsList");
+      if (sel) {
+        sel.innerHTML = "";
+        FAMILY_USERS.filter(u => u !== currentUser).forEach(name => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+      }
+      if (multiList) {
+        multiList.innerHTML = "";
+        FAMILY_USERS.filter(u => u !== currentUser).forEach((name, idx) => {
+          const label = document.createElement("label");
+          label.className = "check-chip";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = name;
+          cb.className = "game-multi-opp-cb";
+          if (idx === 0) cb.checked = true;
+          label.appendChild(cb);
+          label.appendChild(document.createTextNode(name));
+          multiList.appendChild(label);
+        });
+      }
     }
 
     function onGameTypeSelectChange() {
       const t = document.getElementById("gameTypeSelect").value;
       const oppWrap = document.getElementById("gameOpponentWrap");
+      const multiWrap = document.getElementById("gameMultiOpponentsWrap");
       const extraWrap = document.getElementById("gameExtraWrap");
       const extraLabel = document.getElementById("gameExtraLabel");
       const extraInput = document.getElementById("gameExtraInput");
 
-      oppWrap.style.display = (t === "hangman" || t === "wordsearch" || t === "blackjack") ? "none" : "block";
+      const isSoloOrAll = (t === "hangman" || t === "wordsearch" || t === "blackjack");
+      const isMulti = (t === "monopoly" || t === "scrabble");
+      oppWrap.style.display = (!isSoloOrAll && !isMulti) ? "block" : "none";
+      multiWrap.style.display = isMulti ? "block" : "none";
+
       if (t === "hangman") {
         extraWrap.style.display = "block";
         extraLabel.textContent = "Secret Word or Phrase (letters only)";
@@ -3182,12 +3231,17 @@
       };
     }
 
-    function initScrabbleState(p1, p2) {
+    function initScrabbleState(players) {
       const dist = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
       const bag = dist.split("").sort(() => Math.random() - 0.5);
-      const racks = { [p1]: bag.splice(0, 7), [p2]: bag.splice(0, 7) };
+      const racks = {};
+      const scores = {};
+      players.forEach(p => {
+        racks[p] = bag.splice(0, 7);
+        scores[p] = 0;
+      });
       const board = Array.from({ length: 11 }, () => Array(11).fill(""));
-      return { p1: p1, p2: p2, bag: bag, racks: racks, board: board, scores: { [p1]: 0, [p2]: 0 }, lastWord: "" };
+      return { players: players, bag: bag, racks: racks, board: board, scores: scores, lastWord: "" };
     }
 
     function initWordSearchState() {
@@ -3223,7 +3277,7 @@
       return { grid: grid, words: words, found: {}, foundCells: [] };
     }
 
-    function initMonopolyState(p1, p2) {
+    function initMonopolyState(players) {
       const spaces = [
         { name: "START", type: "start", price: 0, rent: 0 },
         { name: "Treehouse", type: "prop", price: 120, rent: 35 },
@@ -3236,11 +3290,18 @@
         { name: "Game Room", type: "prop", price: 260, rent: 75 },
         { name: "Movie Night", type: "prop", price: 300, rent: 90 }
       ];
+      const tokenPool = ["🤖", "🚀", "🍕", "🐉", "🌟", "🎸"];
+      const tokens = {}, pos = {}, cash = {};
+      players.forEach((p, idx) => {
+        tokens[p] = tokenPool[idx % tokenPool.length];
+        pos[p] = 0;
+        cash[p] = 1500;
+      });
       return {
-        players: [p1, p2],
-        tokens: { [p1]: "🤖", [p2]: "🚀" },
-        pos: { [p1]: 0, [p2]: 0 },
-        cash: { [p1]: 1500, [p2]: 1500 },
+        players: players,
+        tokens: tokens,
+        pos: pos,
+        cash: cash,
         owners: {},
         spaces: spaces,
         log: "Game started! Roll dice to begin."
@@ -3283,10 +3344,16 @@
       let state = {};
       let turn = currentUser;
 
+      const multiOpps = Array.from(document.querySelectorAll(".game-multi-opp-cb:checked")).map(cb => cb.value);
+
       if (type === "checkers") { players.push(opp); state = initCheckersState(currentUser, opp); }
       else if (type === "chess") { players.push(opp); state = initChessState(currentUser, opp); }
       else if (type === "battleship") { players.push(opp); state = initBattleshipState(currentUser, opp); }
-      else if (type === "scrabble") { players.push(opp); state = initScrabbleState(currentUser, opp); }
+      else if (type === "scrabble") {
+        if (multiOpps.length === 0) { showBanner("gameCreateStatus", "error", "Select at least 1 opponent."); return; }
+        players = [currentUser].concat(multiOpps.slice(0, 3));
+        state = initScrabbleState(players);
+      }
       else if (type === "connect4") { players.push(opp); state = { grid: Array.from({ length: 6 }, () => Array(7).fill("")), p1: currentUser, p2: opp }; }
       else if (type === "tictactoe") { players.push(opp); state = { board: Array(9).fill(""), p1: currentUser, p2: opp }; }
       else if (type === "hangman") {
@@ -3301,16 +3368,21 @@
         turn = "Anyone";
         state = initWordSearchState();
       } else if (type === "monopoly") {
-        players.push(opp);
-        state = initMonopolyState(currentUser, opp);
+        if (multiOpps.length === 0) { showBanner("gameCreateStatus", "error", "Select at least 1 opponent."); return; }
+        players = [currentUser].concat(multiOpps);
+        state = initMonopolyState(players);
       } else if (type === "blackjack") {
         state = initBlackjackState(currentUser);
       }
 
+      const titleSuffix = (type === "hangman" || type === "wordsearch" || type === "blackjack")
+        ? " (" + currentUser + ")"
+        : " (" + players.join(" vs ") + ")";
+
       const newGame = {
         id: "gm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         type: type,
-        title: GAME_NAMES[type] + (players.length === 2 ? " (" + players[0] + " vs " + players[1] + ")" : " (" + currentUser + ")"),
+        title: GAME_NAMES[type] + titleSuffix,
         players: players,
         turn: turn,
         status: "active",
@@ -3665,7 +3737,8 @@
       const scoreBar = document.createElement("div");
       scoreBar.style.textAlign = "center";
       scoreBar.style.fontSize = "13px";
-      scoreBar.textContent = st.p1 + ": " + st.scores[st.p1] + " pts  |  " + st.p2 + ": " + st.scores[st.p2] + " pts  |  Tiles left: " + st.bag.length;
+      const pList = st.players || [st.p1, st.p2];
+      scoreBar.textContent = pList.map(p => p + ": " + (st.scores[p] || 0) + " pts").join("  |  ") + "  |  Tiles left: " + st.bag.length;
       el.appendChild(scoreBar);
 
       const grid = document.createElement("div");
@@ -3737,10 +3810,11 @@
           }
           gameUiTemp.placed = [];
           gameUiTemp.rackIdx = null;
-          game.turn = currentUser === st.p1 ? st.p2 : st.p1;
+          const pListTurn = st.players || [st.p1, st.p2];
+          game.turn = pListTurn[(pListTurn.indexOf(currentUser) + 1) % pListTurn.length];
           if (st.bag.length === 0 && st.racks[currentUser].length === 0) {
             game.status = "done";
-            game.winner = st.scores[st.p1] >= st.scores[st.p2] ? st.p1 : st.p2;
+            game.winner = pListTurn.slice().sort((a, b) => (st.scores[b] || 0) - (st.scores[a] || 0))[0];
           }
           commitGameUpdate(game);
         });
@@ -3755,7 +3829,8 @@
             gameUiTemp.placed = [];
             renderActiveGameArena();
           } else {
-            game.turn = currentUser === st.p1 ? st.p2 : st.p1;
+            const pListPass = st.players || [st.p1, st.p2];
+            game.turn = pListPass[(pListPass.indexOf(currentUser) + 1) % pListPass.length];
             commitGameUpdate(game);
           }
         });
@@ -3977,10 +4052,16 @@
           }
           st.log = msg;
           if (st.cash[currentUser] <= 0) {
-            game.status = "done";
-            game.winner = st.players.find(p => p !== currentUser);
+            const remaining = st.players.filter(p => p !== currentUser && st.cash[p] > 0);
+            if (remaining.length <= 1) {
+              game.status = "done";
+              game.winner = remaining[0] || st.players[0];
+            } else {
+              game.turn = remaining[0];
+            }
           } else {
-            game.turn = st.players.find(p => p !== currentUser);
+            const curPIdx = st.players.indexOf(currentUser);
+            game.turn = st.players[(curPIdx + 1) % st.players.length];
           }
           commitGameUpdate(game);
         });
