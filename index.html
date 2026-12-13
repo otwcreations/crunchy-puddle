@@ -567,8 +567,9 @@
   </main>
 
   <script>
-    // ===================== EMAIL RESET CONFIG =====================
-    const DAD_RESET_EMAIL  = "tcrossmoline@gmail.com";
+    // ===================== GOOGLE APPS SCRIPT BACKEND =====================
+    // Paste your deployed Google Apps Script Web App URL between the quotes below:
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztrmgyT35CtdngBdNxbVUTYrn5LQhC-pe9nywfRgq4UHJ8lweMMclZWkryrLhz3yoRkA/exec";
 
     // ===================== FAMILY USERS & DEFAULT COLORS =====================
     const FAMILY_USERS = ["Evan", "Emily", "Abby", "Mom", "Dad", "Grandpa"];
@@ -619,7 +620,64 @@
 
     let userColors = Object.assign({}, DEFAULT_COLORS, safeLoadJSON(STORAGE_KEYS.COLORS, {}));
     let userPins = safeLoadJSON(STORAGE_KEYS.PINS, {});
+    let userHasPin = {};
+    FAMILY_USERS.forEach(u => { userHasPin[u] = Boolean(userPins[u]); });
     let resetTokens = safeLoadJSON(STORAGE_KEYS.RESETS, {});
+
+    function hasBackend() {
+      return Boolean(APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim().startsWith("https://"));
+    }
+
+    async function callBackendGet(action) {
+      const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+      const res = await fetch(APPS_SCRIPT_URL + sep + "action=" + encodeURIComponent(action));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }
+
+    async function callBackendPost(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }
+
+    function applyBackendState(data) {
+      if (!data || !data.ok) return;
+      if (Array.isArray(data.messages)) {
+        boardMessages = data.messages;
+      }
+      if (data.colors && typeof data.colors === "object") {
+        userColors = Object.assign({}, DEFAULT_COLORS, data.colors);
+      }
+      if (data.hasPin && typeof data.hasPin === "object") {
+        userHasPin = Object.assign({}, userHasPin, data.hasPin);
+      }
+      renderBoard();
+      refreshPinPanelState();
+    }
+
+    async function syncFromBackend() {
+      const badge = document.getElementById("sync-status");
+      if (!hasBackend()) {
+        badge.textContent = "Local Preview Mode";
+        return;
+      }
+      try {
+        const data = await callBackendGet("getState");
+        if (data && data.ok) {
+          applyBackendState(data);
+          badge.textContent = "Synced • " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        } else {
+          badge.textContent = "Sync error";
+        }
+      } catch (err) {
+        badge.textContent = "Offline / retrying...";
+      }
+    }
 
     // ===================== STANDALONE 1-TO-1 BMONIAN CODEC =====================
     // Bijective table: multi-letter groups + single letters map 1-to-1 to
@@ -884,13 +942,30 @@
       }
     }
 
-    function postBoardMessage() {
+    async function postBoardMessage() {
       const author = document.getElementById("boardUserSelect").value;
       const inputEl = document.getElementById("boardMsgInput");
       const text = inputEl.value.trim();
 
       if (!text) {
         showBanner("boardStatus", "error", "Please type a message before posting.");
+        return;
+      }
+
+      if (hasBackend()) {
+        showBanner("boardStatus", "info", "Posting message...");
+        try {
+          const data = await callBackendPost({ action: "postMessage", author: author, text: text });
+          if (data && data.ok) {
+            inputEl.value = "";
+            clearBanner("boardStatus");
+            applyBackendState(data);
+            return;
+          }
+          showBanner("boardStatus", "error", (data && data.error) || "Could not post message.");
+        } catch (err) {
+          showBanner("boardStatus", "error", "Network error while posting message.");
+        }
         return;
       }
 
@@ -936,18 +1011,9 @@
       renderSwatches(picked);
     }
 
-    function onColorUserChange() {
+    function refreshPinPanelState() {
       const user = document.getElementById("colorUserSelect").value;
-      const currentColor = userColors[user] || DEFAULT_COLORS[user] || "#2563eb";
-      document.getElementById("colorPickerInput").value = currentColor;
-      onColorInputPreview();
-
-      document.getElementById("newPinInput").value = "";
-      document.getElementById("confirmPinInput").value = "";
-      document.getElementById("verifyPinInput").value = "";
-      clearBanner("colorStatusBanner");
-
-      const hasPin = Boolean(userPins[user]);
+      const hasPin = hasBackend() ? Boolean(userHasPin[user]) : Boolean(userPins[user]);
       const setFields = document.getElementById("pinSetFields");
       const verifyFields = document.getElementById("pinVerifyFields");
       const titleEl = document.getElementById("pinPanelTitle");
@@ -966,7 +1032,20 @@
       }
     }
 
-    function saveFirstPinAndColor() {
+    function onColorUserChange() {
+      const user = document.getElementById("colorUserSelect").value;
+      const currentColor = userColors[user] || DEFAULT_COLORS[user] || "#2563eb";
+      document.getElementById("colorPickerInput").value = currentColor;
+      onColorInputPreview();
+
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("confirmPinInput").value = "";
+      document.getElementById("verifyPinInput").value = "";
+      clearBanner("colorStatusBanner");
+      refreshPinPanelState();
+    }
+
+    async function saveFirstPinAndColor() {
       const user = document.getElementById("colorUserSelect").value;
       const pin1 = document.getElementById("newPinInput").value.trim();
       const pin2 = document.getElementById("confirmPinInput").value.trim();
@@ -981,7 +1060,30 @@
         return;
       }
 
+      if (hasBackend()) {
+        showBanner("colorStatusBanner", "info", "Saving Color PIN...");
+        try {
+          const data = await callBackendPost({
+            action: "setFirstPinAndColor",
+            user: user,
+            pin: pin1,
+            color: pickedColor
+          });
+          if (data && data.ok) {
+            applyBackendState(data);
+            onColorUserChange();
+            showBanner("colorStatusBanner", "success", "Color PIN set and bubble color updated for " + user + "!");
+            return;
+          }
+          showBanner("colorStatusBanner", "error", (data && data.error) || "Could not save Color PIN.");
+        } catch (err) {
+          showBanner("colorStatusBanner", "error", "Network error saving Color PIN.");
+        }
+        return;
+      }
+
       userPins[user] = pin1;
+      userHasPin[user] = true;
       userColors[user] = pickedColor;
       safeSaveJSON(STORAGE_KEYS.PINS, userPins);
       safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
@@ -991,7 +1093,7 @@
       showBanner("colorStatusBanner", "success", "Color PIN set and bubble color updated for " + user + "!");
     }
 
-    function verifyPinAndSaveColor() {
+    async function verifyPinAndSaveColor() {
       const user = document.getElementById("colorUserSelect").value;
       const enteredPin = document.getElementById("verifyPinInput").value.trim();
       const pickedColor = document.getElementById("colorPickerInput").value;
@@ -1000,6 +1102,29 @@
         showBanner("colorStatusBanner", "error", "Please enter your Color PIN.");
         return;
       }
+
+      if (hasBackend()) {
+        showBanner("colorStatusBanner", "info", "Verifying PIN...");
+        try {
+          const data = await callBackendPost({
+            action: "verifyPinAndSaveColor",
+            user: user,
+            pin: enteredPin,
+            color: pickedColor
+          });
+          if (data && data.ok) {
+            document.getElementById("verifyPinInput").value = "";
+            applyBackendState(data);
+            showBanner("colorStatusBanner", "success", "Bubble color updated for " + user + "!");
+            return;
+          }
+          showBanner("colorStatusBanner", "error", (data && data.error) || "Incorrect Color PIN for " + user + ".");
+        } catch (err) {
+          showBanner("colorStatusBanner", "error", "Network error verifying PIN.");
+        }
+        return;
+      }
+
       if (enteredPin !== userPins[user]) {
         showBanner("colorStatusBanner", "error", "Incorrect Color PIN for " + user + ".");
         return;
@@ -1012,42 +1137,33 @@
       showBanner("colorStatusBanner", "success", "Bubble color updated for " + user + "!");
     }
 
-    function buildResetLink(user, token) {
-      const baseHref = window.location.href.split("?")[0].split("#")[0];
-      return baseHref + "?reset_pin=1&user=" + encodeURIComponent(user) + "&token=" + encodeURIComponent(token);
-    }
-
     async function requestPinReset() {
       const user = document.getElementById("colorUserSelect").value;
-      const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      resetTokens[user] = token;
-      safeSaveJSON(STORAGE_KEYS.RESETS, resetTokens);
-
-      const resetLink = buildResetLink(user, token);
+      const baseHref = window.location.href.split("?")[0].split("#")[0];
 
       showBanner("colorStatusBanner", "info", "Dad has been contacted with the link to reset your pin 😊");
 
-      try {
-        await fetch("https://formsubmit.co/ajax/" + DAD_RESET_EMAIL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            _subject: "BMO Message Board: PIN Reset Request for " + user,
+      if (hasBackend()) {
+        try {
+          await callBackendPost({
+            action: "requestPinReset",
             user: user,
-            reset_link: resetLink,
-            message: user + " is asking for a Color PIN reset on the BMO Message Board. Click this link to enter a new PIN: " + resetLink
-          })
-        });
-      } catch (err) {
-        // Keep the confirmation message visible even if offline/sandboxed
+            baseUrl: baseHref
+          });
+        } catch (err) {
+          // Keep confirmation banner visible
+        }
+        return;
       }
+
+      const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      resetTokens[user] = token;
+      safeSaveJSON(STORAGE_KEYS.RESETS, resetTokens);
     }
 
     // ===================== DAD'S ADMIN PIN RESET PORTAL =====================
     let adminResetTargetUser = null;
+    let adminResetToken = null;
 
     function checkAdminResetRoute() {
       const params = new URLSearchParams(window.location.search);
@@ -1055,6 +1171,7 @@
         const requestedUser = params.get("user");
         if (requestedUser && FAMILY_USERS.includes(requestedUser)) {
           adminResetTargetUser = requestedUser;
+          adminResetToken = params.get("token") || "";
           const card = document.getElementById("adminResetCard");
           card.style.display = "block";
           document.getElementById("adminResetDesc").textContent =
@@ -1064,7 +1181,7 @@
       }
     }
 
-    function saveAdminPinReset() {
+    async function saveAdminPinReset() {
       if (!adminResetTargetUser) return;
       const pin1 = document.getElementById("adminResetNewPin").value.trim();
       const pin2 = document.getElementById("adminResetConfirmPin").value.trim();
@@ -1078,7 +1195,32 @@
         return;
       }
 
+      if (hasBackend()) {
+        showBanner("adminResetStatus", "info", "Saving new PIN...");
+        try {
+          const data = await callBackendPost({
+            action: "adminResetPin",
+            user: adminResetTargetUser,
+            token: adminResetToken,
+            newPin: pin1
+          });
+          if (data && data.ok) {
+            document.getElementById("adminResetNewPin").value = "";
+            document.getElementById("adminResetConfirmPin").value = "";
+            applyBackendState(data);
+            onColorUserChange();
+            showBanner("adminResetStatus", "success", "New Color PIN saved for " + adminResetTargetUser + "!");
+            return;
+          }
+          showBanner("adminResetStatus", "error", (data && data.error) || "Could not reset PIN.");
+        } catch (err) {
+          showBanner("adminResetStatus", "error", "Network error resetting PIN.");
+        }
+        return;
+      }
+
       userPins[adminResetTargetUser] = pin1;
+      userHasPin[adminResetTargetUser] = true;
       delete resetTokens[adminResetTargetUser];
       safeSaveJSON(STORAGE_KEYS.PINS, userPins);
       safeSaveJSON(STORAGE_KEYS.RESETS, resetTokens);
@@ -1123,6 +1265,10 @@
     onColorUserChange();
     renderBoard();
     checkAdminResetRoute();
+    syncFromBackend();
+    if (hasBackend()) {
+      setInterval(syncFromBackend, 10000);
+    }
   </script>
 </body>
 </html>
