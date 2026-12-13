@@ -2553,6 +2553,19 @@
       renderCalendar();
     }
 
+    function formatEventTime(rawTime) {
+      const t = normalizeTimeStr(rawTime);
+      if (!t) return "";
+      const parts = t.split(":");
+      if (parts.length < 2) return t;
+      let h = parseInt(parts[0], 10);
+      const m = parts[1];
+      if (isNaN(h)) return t;
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return h + ":" + m + " " + ampm;
+    }
+
     function renderCalendar() {
       const monthNames = [
         "January", "February", "March", "April", "May", "June",
