@@ -1434,8 +1434,8 @@
             </div>
 
             <div>
-              <label class="field-label" for="boardMsgInput">Message (links allowed)</label>
-              <textarea id="boardMsgInput" maxlength="500" placeholder="Write a message or paste a link..." onkeydown="handleBoardKeydown(event)"></textarea>
+              <label class="field-label" for="boardMsgInput">Message</label>
+              <textarea id="boardMsgInput" maxlength="500" placeholder="Write a message..." onkeydown="handleBoardKeydown(event)"></textarea>
             </div>
 
             <div class="composer-footer">
@@ -1545,8 +1545,8 @@
             </div>
 
             <div class="auth-field">
-              <label class="field-label" for="eventNotesInput">Details / Link (optional)</label>
-              <textarea id="eventNotesInput" maxlength="300" placeholder="Add notes or a https:// link..."></textarea>
+              <label class="field-label" for="eventNotesInput">Details (optional)</label>
+              <textarea id="eventNotesInput" maxlength="300" placeholder="Add notes..."></textarea>
             </div>
 
             <div class="auth-field">
@@ -1577,7 +1577,7 @@
           <div class="card">
             <div class="card-label">Create a Poll (Up to 10 Choices)</div>
             <div class="auth-field">
-              <label class="field-label" for="pollQuestionInput">Poll Question (links allowed)</label>
+              <label class="field-label" for="pollQuestionInput">Poll Question</label>
               <input type="text" id="pollQuestionInput" maxlength="200" placeholder="What should we have for dinner?" />
             </div>
 
@@ -1604,10 +1604,10 @@
 
           <div class="dream-composer">
             <div>
-              <label class="field-label" for="dreamTextInput">Describe Your Dream or Goal (links allowed)</label>
-              <textarea id="dreamTextInput" maxlength="300" placeholder="e.g., Hike to the top of a snowy mountain at sunrise and build a cozy cabin..."></textarea>
+              <label class="field-label" for="dreamTextInput">Describe Your Dream or Goal</label>
+              <textarea id="dreamTextInput" maxlength="300" placeholder="Anything you can dream of..."></textarea>
             </div>
-            <button type="button" class="bmo-btn bmo-btn-purple" style="width:auto;margin-top:0;padding:12px 18px;" onclick="postDream()">Post &amp; Generate AI Image</button>
+            <button type="button" class="bmo-btn bmo-btn-purple" style="width:auto;margin-top:0;padding:12px 18px;" onclick="postDream()">Post</button>
           </div>
           <div id="dreamStatusBanner" class="status-banner"></div>
         </div>
@@ -2449,7 +2449,7 @@
       if (hasBackend()) {
         showBanner("colorStatusBanner", "info", "Saving color...");
         try {
-          const data = await callBackendPost({ action: "saveColor", user: currentUser, color: pickedColor });
+          const data = await callBackendPost({ action: "updateColor", user: currentUser, color: pickedColor });
           if (data && data.ok) {
             applyBackendState(data);
             showBanner("colorStatusBanner", "success", "Bubble color updated for " + currentUser + "!");
@@ -2954,17 +2954,33 @@
 
     async function postDream() {
       if (!currentUser) return;
-      const text = document.getElementById("dreamTextInput").value.trim();
-      if (!text) {
+      const rawText = document.getElementById("dreamTextInput").value.trim();
+      if (!rawText) {
         showBanner("dreamStatusBanner", "error", "Please describe your dream or goal first.");
         return;
       }
 
+      const bracketHints = [];
+      const visibleText = rawText.replace(/\{([^}]*)\}/g, (_, inner) => {
+        if (inner && inner.trim()) bracketHints.push(inner.trim());
+        return " ";
+      }).replace(/\s{2,}/g, " ").trim();
+
+      if (!visibleText) {
+        showBanner("dreamStatusBanner", "error", "Please include a dream description outside the { } brackets.");
+        return;
+      }
+
+      const aiPrompt = bracketHints.length
+        ? (visibleText + ". Additional visual details: " + bracketHints.join(", "))
+        : visibleText;
+
       const newDream = {
         id: "dream-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         author: currentUser,
-        text: text,
-        imageUrl: hasBackend() ? "" : makeFallbackDreamSvg(text, userColors[currentUser] || "#7c3aed"),
+        text: visibleText,
+        aiPrompt: aiPrompt,
+        imageUrl: hasBackend() ? "" : makeFallbackDreamSvg(visibleText, userColors[currentUser] || "#7c3aed"),
         createdAt: new Date().toISOString()
       };
 
