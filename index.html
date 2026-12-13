@@ -713,7 +713,7 @@
   <script>
     // ===================== GOOGLE APPS SCRIPT BACKEND =====================
     // Paste your deployed Google Apps Script Web App URL between the quotes below:
-    const APPS_SCRIPT_URL = "";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztrmgyT35CtdngBdNxbVUTYrn5LQhC-pe9nywfRgq4UHJ8lweMMclZWkryrLhz3yoRkA/exec";
 
     // ===================== FAMILY USERS, DEFAULTS & SESSION =====================
     const FAMILY_USERS = ["Evan", "Emily", "Abby", "Mom", "Dad", "Grandpa"];
@@ -788,7 +788,7 @@
 
     async function callBackendGet(action) {
       const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
-      const res = await fetch(APPS_SCRIPT_URL + sep + "action=" + encodeURIComponent(action));
+      const res = await fetch(APPS_SCRIPT_URL + sep + "action=" + encodeURIComponent(action) + "&t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
     }
