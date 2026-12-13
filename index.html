@@ -1134,47 +1134,153 @@
       cursor: pointer;
     }
 
+    .games-subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .games-subtab-btn {
+      background: #1e222b;
+      color: #d1d5db;
+      border: 1px solid #353c4a;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .games-subtab-btn.active {
+      background: #1e293b;
+      color: #4fc3f7;
+      border-color: #4fc3f7;
+    }
+    .postgame-prompt-card {
+      background: linear-gradient(135deg, rgba(79, 195, 247, 0.14), rgba(124, 58, 237, 0.16));
+      border: 1px solid #4fc3f7;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .postgame-wall {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .postgame-card {
+      border-radius: 12px;
+      border: 1px solid #2e3442;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .postgame-card-img {
+      width: 100%;
+      max-width: 460px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      object-fit: cover;
+      max-height: 320px;
+    }
+    .cw-players {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cw-player-box {
+      background: #13161c;
+      border: 1px solid #2e3442;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .cw-player-box.is-turn {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 1px #fbbf24;
+    }
+    .cw-hp-bar {
+      height: 7px;
+      background: #2b303b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .cw-hp-fill {
+      height: 100%;
+      background: #38ad6b;
+      transition: width 0.2s ease;
+    }
+    .cw-hand {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cw-card-btn {
+      background: #13161c;
+      border: 1px solid #353c4a;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      color: #f3f4f6;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cw-card-btn:hover {
+      border-color: #4fc3f7;
+      background: #1b2130;
+    }
+
     .scrabble-grid {
       display: grid;
-      grid-template-columns: repeat(11, 32px);
+      grid-template-columns: repeat(11, minmax(0, 1fr));
       gap: 2px;
       background: #0d0f13;
       padding: 4px;
       border-radius: 8px;
-      width: fit-content;
+      width: 100%;
+      max-width: 390px;
       margin: 10px auto;
     }
     .scr-cell {
-      width: 32px;
-      height: 32px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
       background: #1e293b;
       border-radius: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: clamp(10px, 2.8vw, 13px);
       font-weight: 700;
       cursor: pointer;
       color: #94a3b8;
     }
-    .scr-cell.tw { background: #7f1d1d; color: #fecaca; font-size: 10px; }
-    .scr-cell.dl { background: #1e3a8a; color: #bfdbfe; font-size: 10px; }
-    .scr-cell.placed { background: #fef3c7; color: #111827; font-size: 15px; }
+    .scr-cell.tw { background: #7f1d1d; color: #fecaca; font-size: clamp(8px, 2.2vw, 10px); }
+    .scr-cell.dl { background: #1e3a8a; color: #bfdbfe; font-size: clamp(8px, 2.2vw, 10px); }
+    .scr-cell.placed { background: #fef3c7; color: #111827; font-size: clamp(11px, 3vw, 15px); }
     .scr-rack {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 10px 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+      max-width: 350px;
+      margin: 10px auto;
     }
     .scr-tile {
-      width: 38px;
-      height: 42px;
+      width: 100%;
+      aspect-ratio: 38 / 44;
       background: #fde68a;
       color: #111827;
       border-radius: 6px;
       font-weight: 800;
-      font-size: 16px;
+      font-size: clamp(14px, 4vw, 17px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1185,14 +1291,16 @@
 
     .ws-grid {
       display: grid;
-      grid-template-columns: repeat(10, 32px);
+      grid-template-columns: repeat(10, minmax(0, 1fr));
       gap: 3px;
-      width: fit-content;
+      width: 100%;
+      max-width: 360px;
       margin: 10px auto;
+      touch-action: none;
     }
     .ws-cell {
-      width: 32px;
-      height: 32px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
       background: #13161c;
       border: 1px solid #2e3442;
       border-radius: 5px;
@@ -1200,9 +1308,10 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 14px;
+      font-size: clamp(11px, 3.2vw, 14px);
       cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
     }
     .ws-cell.found { background: #166534; color: #dcfce7; border-color: #22c55e; }
     .ws-cell.selected { background: #1d4ed8; color: #fff; }
@@ -1678,7 +1787,12 @@
 
       <!-- PAGE 5: FAMILY GAMES -->
       <section id="page-games" class="page-section">
-        <div class="games-layout">
+        <div class="games-subtabs">
+          <button type="button" id="gamesTabPlayBtn" class="games-subtab-btn active" onclick="switchGamesSubTab('play')">Play Games</button>
+          <button type="button" id="gamesTabWallBtn" class="games-subtab-btn" onclick="switchGamesSubTab('wall')">Post-Game Wall</button>
+        </div>
+
+        <div id="gamesPlayView" class="games-layout">
           <div class="card">
             <div class="card-label">Start a Family Game</div>
             <div class="auth-field">
@@ -1692,7 +1806,7 @@
                 <option value="tictactoe">Tic-Tac-Toe (2 Players)</option>
                 <option value="hangman">Hangman (Family Challenge)</option>
                 <option value="wordsearch">Word Search (Puzzle)</option>
-                <option value="monopoly">BMO-opoly (2–6 Players)</option>
+                <option value="cardwars">BMO's Card Wars (2–6 Players)</option>
                 <option value="blackjack">Blackjack 21 (Solo / Chips)</option>
               </select>
             </div>
@@ -1724,6 +1838,12 @@
             <div class="card-label">Game Table</div>
             <div style="font-size:13px;color:#9ca3af;">Select a game on the left or start a new one to play!</div>
           </div>
+        </div>
+
+        <div id="gamesPostWallView" class="card" style="display:none;">
+          <div class="card-label">Post-Game Messages Wall</div>
+          <p class="msg-desc">Good game notes and Nano Banana victory art shared after matches finish.</p>
+          <div id="postGameWallList" class="postgame-wall"></div>
         </div>
       </section>
     </main>
@@ -1766,6 +1886,8 @@
       POLLS:     "bmo_family_polls_v1",
       DREAMS:    "bmo_family_dreams_v1",
       GAMES:     "bmo_family_games_v1",
+      POSTGAMES: "bmo_post_game_msgs_v1",
+      PGSKIP:    "bmo_post_game_skip_v1",
       DISMISSED: "bmo_dismissed_alerts_v1"
     };
 
@@ -1802,7 +1924,11 @@
 
     let familyGames = safeLoadJSON(STORAGE_KEYS.GAMES, []);
     if (!Array.isArray(familyGames)) familyGames = [];
+    let postGameMessages = safeLoadJSON(STORAGE_KEYS.POSTGAMES, []);
+    if (!Array.isArray(postGameMessages)) postGameMessages = [];
+    let skippedPostGames = safeLoadJSON(STORAGE_KEYS.PGSKIP, {});
     let activeGameId = null;
+    let activeGamesSubTab = "play";
     let gameUiTemp = {};
 
     let dismissedAlerts = safeLoadJSON(STORAGE_KEYS.DISMISSED, {});
@@ -1903,6 +2029,10 @@
       if (Array.isArray(data.games)) {
         familyGames = data.games;
         safeSaveJSON(STORAGE_KEYS.GAMES, familyGames);
+      }
+      if (Array.isArray(data.postGameMessages)) {
+        postGameMessages = data.postGameMessages;
+        safeSaveJSON(STORAGE_KEYS.POSTGAMES, postGameMessages);
       }
       if (currentUser) {
         renderBoard();
@@ -3372,6 +3502,7 @@
       tictactoe: "Tic-Tac-Toe",
       hangman: "Hangman",
       wordsearch: "Word Search",
+      cardwars: "BMO's Card Wars",
       monopoly: "BMO-opoly",
       blackjack: "Blackjack 21"
     };
@@ -3414,7 +3545,7 @@
       const extraInput = document.getElementById("gameExtraInput");
 
       const isSoloOrAll = (t === "hangman" || t === "wordsearch" || t === "blackjack");
-      const isMulti = (t === "monopoly" || t === "scrabble");
+      const isMulti = (t === "cardwars" || t === "scrabble");
       oppWrap.style.display = (!isSoloOrAll && !isMulti) ? "block" : "none";
       multiWrap.style.display = isMulti ? "block" : "none";
 
@@ -3619,10 +3750,10 @@
         players = FAMILY_USERS.slice();
         turn = "Anyone";
         state = initWordSearchState();
-      } else if (type === "monopoly") {
+      } else if (type === "cardwars") {
         if (multiOpps.length === 0) { showBanner("gameCreateStatus", "error", "Select at least 1 opponent."); return; }
         players = [currentUser].concat(multiOpps);
-        state = initMonopolyState(players);
+        state = initCardWarsState(players);
       } else if (type === "blackjack") {
         state = initBlackjackState(currentUser);
       }
@@ -3688,6 +3819,229 @@
       renderGamesPage();
     }
 
+    function switchGamesSubTab(tab) {
+      activeGamesSubTab = tab === "wall" ? "wall" : "play";
+      const playView = document.getElementById("gamesPlayView");
+      const wallView = document.getElementById("gamesPostWallView");
+      const playBtn = document.getElementById("gamesTabPlayBtn");
+      const wallBtn = document.getElementById("gamesTabWallBtn");
+      if (playView) playView.style.display = activeGamesSubTab === "play" ? "grid" : "none";
+      if (wallView) wallView.style.display = activeGamesSubTab === "wall" ? "block" : "none";
+      if (playBtn) playBtn.classList.toggle("active", activeGamesSubTab === "play");
+      if (wallBtn) wallBtn.classList.toggle("active", activeGamesSubTab === "wall");
+      if (activeGamesSubTab === "wall") renderPostGameWall();
+    }
+
+    function normalizeDriveImg(rawUrl) {
+      if (!rawUrl) return "";
+      const m = String(rawUrl).match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]+)/);
+      if (m && m[1] && String(rawUrl).includes("drive.google.com")) {
+        return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000";
+      }
+      return rawUrl;
+    }
+
+    let postGameWallVisibleCount = 15;
+
+    function renderPostGameWall() {
+      const wallEl = document.getElementById("postGameWallList");
+      if (!wallEl) return;
+      wallEl.innerHTML = "";
+
+      if (postGameMessages.length === 0) {
+        wallEl.innerHTML = '<div style="font-size:13px;color:#9ca3af;padding:12px 0;">No post-game messages yet. Finish a game to leave the first Good Game note!</div>';
+        return;
+      }
+
+      const slice = postGameMessages.slice(0, postGameWallVisibleCount);
+      slice.forEach((entry, idx) => {
+        const card = document.createElement("div");
+        card.className = "postgame-card";
+        const c = userColors[entry.author] || DEFAULT_COLORS[entry.author] || "#4fc3f7";
+        card.style.borderLeft = "4px solid " + c;
+        card.style.background = (idx % 2 === 0)
+          ? ("linear-gradient(135deg, #111317 18%, " + c + "55 100%)")
+          : ("linear-gradient(135deg, " + c + "4a 0%, #141822 82%)");
+
+        const top = document.createElement("div");
+        top.style.display = "flex";
+        top.style.justifyContent = "space-between";
+        top.style.alignItems = "center";
+        top.style.flexWrap = "wrap";
+        top.style.gap = "8px";
+
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.alignItems = "center";
+        left.style.gap = "6px";
+        left.style.fontSize = "13px";
+        left.style.fontWeight = "700";
+
+        const dot = document.createElement("span");
+        dot.className = "bubble-dot";
+        dot.style.backgroundColor = c;
+        left.appendChild(dot);
+        left.appendChild(document.createTextNode(entry.author + " • " + (entry.gameTitle || "Family Game")));
+
+        const right = document.createElement("div");
+        right.style.fontSize = "11px";
+        right.style.color = "#d1d5db";
+        right.textContent = (entry.winner ? "Winner: " + entry.winner + " • " : "") + formatTime(entry.createdAt);
+
+        top.appendChild(left);
+        top.appendChild(right);
+        card.appendChild(top);
+
+        if (entry.text) {
+          const msgDiv = document.createElement("div");
+          msgDiv.style.fontSize = "14px";
+          msgDiv.style.lineHeight = "1.5";
+          msgDiv.style.color = "#f9fafb";
+          msgDiv.style.wordBreak = "break-word";
+          const isLong = entry.text.length > 240;
+          let expanded = false;
+          renderTextWithLinks(msgDiv, isLong ? (entry.text.slice(0, 240) + "...") : entry.text);
+          card.appendChild(msgDiv);
+          if (isLong) {
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "copy-mini-btn";
+            toggleBtn.style.alignSelf = "flex-start";
+            toggleBtn.textContent = "View more...";
+            toggleBtn.addEventListener("click", () => {
+              expanded = !expanded;
+              renderTextWithLinks(msgDiv, expanded ? entry.text : (entry.text.slice(0, 240) + "..."));
+              toggleBtn.textContent = expanded ? "Show less" : "View more...";
+            });
+            card.appendChild(toggleBtn);
+          }
+        }
+
+        if (entry.imageUrl) {
+          const img = document.createElement("img");
+          img.className = "postgame-card-img";
+          img.alt = entry.text || "Post-game image";
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          const primary = normalizeDriveImg(entry.imageUrl);
+          const m = String(entry.imageUrl).match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]+)/);
+          const backup = (m && m[1]) ? ("https://lh3.googleusercontent.com/d/" + m[1] + "=w1000") : "";
+          let tried = false;
+          img.src = primary;
+          img.addEventListener("error", () => {
+            if (!tried && backup && img.src !== backup) {
+              tried = true;
+              img.src = backup;
+            } else {
+              img.style.display = "none";
+            }
+          });
+          card.appendChild(img);
+        }
+
+        wallEl.appendChild(card);
+      });
+
+      if (postGameMessages.length > postGameWallVisibleCount) {
+        const moreBtn = document.createElement("button");
+        moreBtn.type = "button";
+        moreBtn.className = "bmo-btn bmo-btn-muted";
+        moreBtn.textContent = "View more... (" + (postGameMessages.length - postGameWallVisibleCount) + " more)";
+        moreBtn.addEventListener("click", () => {
+          postGameWallVisibleCount += 15;
+          renderPostGameWall();
+        });
+        wallEl.appendChild(moreBtn);
+      }
+    }
+
+    async function leaveFamilyGame(game) {
+      if (!currentUser || !game || game.status !== "active") return;
+      if (!confirm("Leave this game? If only 1 player remains, the game will end.")) return;
+
+      const players = Array.isArray(game.players) ? game.players.slice() : [];
+      const idx = players.indexOf(currentUser);
+      if (idx !== -1) players.splice(idx, 1);
+      game.players = players;
+
+      if (game.state && Array.isArray(game.state.players)) {
+        game.state.players = game.state.players.filter(p => p !== currentUser);
+      }
+
+      if (players.length <= 1) {
+        game.status = "done";
+        game.winner = players[0] || "Game Ended";
+        if (game.state) game.state.log = currentUser + " left the game. " + game.winner + " wins!";
+      } else if (game.turn === currentUser) {
+        game.turn = players[idx % players.length];
+      }
+
+      gameUiTemp = {};
+      await commitGameUpdate(game);
+      renderGamesPage();
+    }
+
+    function hasSubmittedOrSkippedPostGame(gameId) {
+      if (!currentUser || !gameId) return true;
+      if (skippedPostGames[gameId + "::" + currentUser]) return true;
+      return postGameMessages.some(m => m.gameId === gameId && m.author === currentUser);
+    }
+
+    async function submitPostGameMessage(game) {
+      const inputEl = document.getElementById("postGameMsgInput");
+      if (!inputEl) return;
+      const rawText = inputEl.value.trim();
+      if (!rawText) {
+        showBanner("postGameStatusBanner", "error", "Please write a message or click No Thanks.");
+        return;
+      }
+
+      const bracketHints = [];
+      const visibleText = rawText.replace(/\{([^}]*)\}/g, (_, inner) => {
+        if (inner && inner.trim()) bracketHints.push(inner.trim());
+        return " ";
+      }).replace(/\s{2,}/g, " ").trim();
+
+      if (!visibleText && bracketHints.length === 0) {
+        showBanner("postGameStatusBanner", "error", "Please write a message or include image details in { }.");
+        return;
+      }
+
+      const entry = {
+        id: "pg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        gameId: game.id,
+        gameTitle: game.title,
+        author: currentUser,
+        text: visibleText,
+        aiPrompt: bracketHints.length ? bracketHints.join(", ") : "",
+        winner: game.winner || "",
+        imageUrl: "",
+        createdAt: new Date().toISOString()
+      };
+
+      if (hasBackend()) {
+        showBanner("postGameStatusBanner", "info", entry.aiPrompt ? "Posting message & generating Nano Banana image..." : "Posting Good Game message...");
+        try {
+          const data = await callBackendPost({ action: "addPostGameMessage", postGame: entry });
+          if (data && data.ok) {
+            applyBackendState(data);
+            renderGamesPage();
+            switchGamesSubTab("wall");
+            return;
+          }
+          showBanner("postGameStatusBanner", "error", (data && data.error) || "Could not post message.");
+        } catch (err) {
+          showBanner("postGameStatusBanner", "error", "Network error posting message.");
+        }
+        return;
+      }
+
+      postGameMessages.unshift(entry);
+      safeSaveJSON(STORAGE_KEYS.POSTGAMES, postGameMessages);
+      renderGamesPage();
+      switchGamesSubTab("wall");
+    }
+
     function renderGamesPage() {
       const lobby = document.getElementById("gamesLobbyList");
       const turnBadge = document.getElementById("gamesTurnBadge");
@@ -3725,6 +4079,7 @@
       }
 
       renderActiveGameArena();
+      if (activeGamesSubTab === "wall") renderPostGameWall();
     }
 
     function renderActiveGameArena() {
@@ -3738,10 +4093,47 @@
       arena.innerHTML = "";
       const header = document.createElement("div");
       header.style.marginBottom = "10px";
-      header.innerHTML = '<div class="card-label">' + game.title.replace(/</g, "&lt;") + '</div>' +
+      header.style.display = "flex";
+      header.style.justifyContent = "space-between";
+      header.style.alignItems = "flex-start";
+      header.style.gap = "10px";
+      header.style.flexWrap = "wrap";
+
+      const hdrLeft = document.createElement("div");
+      hdrLeft.innerHTML = '<div class="card-label">' + game.title.replace(/</g, "&lt;") + '</div>' +
         '<div style="font-size:13px;font-weight:700;color:' + (game.status === "done" ? "#4ade80" : "#fbbf24") + ';">' +
         (game.status === "done" ? "Game Over — Winner: " + game.winner : "Current Turn: " + game.turn) + '</div>';
+      header.appendChild(hdrLeft);
+
+      if (game.status === "active" && Array.isArray(game.players) && game.players.includes(currentUser)) {
+        const leaveBtn = document.createElement("button");
+        leaveBtn.type = "button";
+        leaveBtn.className = "delete-mini-btn";
+        leaveBtn.textContent = "Leave Game";
+        leaveBtn.addEventListener("click", () => leaveFamilyGame(game));
+        header.appendChild(leaveBtn);
+      }
       arena.appendChild(header);
+
+      const isParticipant = (Array.isArray(game.players) && game.players.includes(currentUser)) || game.winner === currentUser;
+      if (game.status === "done" && isParticipant && !hasSubmittedOrSkippedPostGame(game.id)) {
+        const pgCard = document.createElement("div");
+        pgCard.className = "postgame-prompt-card";
+        pgCard.innerHTML = '<div style="font-size:15px;font-weight:700;color:#f3f4f6;">Good Game!! Anything to say to the other player?</div>' +
+          '<textarea id="postGameMsgInput" placeholder="Write a Good Game message... (optional: put {image description} in curly brackets for Nano Banana art!)"></textarea>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" id="postGameSubmitBtn" class="bmo-btn bmo-btn-green" style="width:auto;margin-top:0;">Post to Game Wall</button>' +
+          '<button type="button" id="postGameSkipBtn" class="bmo-btn bmo-btn-muted" style="width:auto;margin-top:0;">No Thanks</button>' +
+          '</div>' +
+          '<div id="postGameStatusBanner" class="status-banner"></div>';
+        arena.appendChild(pgCard);
+        pgCard.querySelector("#postGameSubmitBtn").addEventListener("click", () => submitPostGameMessage(game));
+        pgCard.querySelector("#postGameSkipBtn").addEventListener("click", () => {
+          skippedPostGames[game.id + "::" + currentUser] = true;
+          safeSaveJSON(STORAGE_KEYS.PGSKIP, skippedPostGames);
+          renderActiveGameArena();
+        });
+      }
 
       const body = document.createElement("div");
       arena.appendChild(body);
@@ -3754,6 +4146,7 @@
       else if (game.type === "tictactoe") renderTicTacToe(game, body);
       else if (game.type === "hangman") renderHangman(game, body);
       else if (game.type === "wordsearch") renderWordSearch(game, body);
+      else if (game.type === "cardwars") renderCardWars(game, body);
       else if (game.type === "monopoly") renderMonopoly(game, body);
       else if (game.type === "blackjack") renderBlackjack(game, body);
     }
@@ -4193,54 +4586,138 @@
 
     function renderWordSearch(game, el) {
       const st = game.state;
+      const hint = document.createElement("div");
+      hint.style.textAlign = "center";
+      hint.style.fontSize = "12px";
+      hint.style.color = "#9ca3af";
+      hint.textContent = "Drag across letters (or tap start & end letter) to select a word.";
+      el.appendChild(hint);
+
       const grid = document.createElement("div");
       grid.className = "ws-grid";
+
+      function getLineCells(start, end) {
+        if (!start || !end) return [];
+        const dr = end.r - start.r;
+        const dc = end.c - start.c;
+        if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) {
+          return [start.r + "," + start.c];
+        }
+        const stepR = Math.sign(dr);
+        const stepC = Math.sign(dc);
+        const len = Math.max(Math.abs(dr), Math.abs(dc)) + 1;
+        const list = [];
+        for (let i = 0; i < len; i++) {
+          list.push((start.r + stepR * i) + "," + (start.c + stepC * i));
+        }
+        return list;
+      }
+
+      const cellEls = {};
+      function paintSelection() {
+        const selKeys = new Set(gameUiTemp.wsHoverKeys || (gameUiTemp.wsStart ? [gameUiTemp.wsStart.r + "," + gameUiTemp.wsStart.c] : []));
+        Object.keys(cellEls).forEach(k => {
+          cellEls[k].classList.toggle("selected", selKeys.has(k));
+        });
+      }
+
+      function trySubmitSelection(start, end) {
+        if (!start || !end) return false;
+        const dr = end.r - start.r;
+        const dc = end.c - start.c;
+        if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return false;
+        const stepR = Math.sign(dr), stepC = Math.sign(dc);
+        const len = Math.max(Math.abs(dr), Math.abs(dc)) + 1;
+        if (len < 2) return false;
+        let word = "", cells = [];
+        for (let i = 0; i < len; i++) {
+          const rr = start.r + stepR * i, cc = start.c + stepC * i;
+          word += st.grid[rr][cc];
+          cells.push(rr + "," + cc);
+        }
+        const rev = word.split("").reverse().join("");
+        const match = st.words.find(w => (w === word || w === rev) && !st.found[w]);
+        if (match) {
+          st.found[match] = currentUser;
+          st.foundCells = Array.from(new Set(st.foundCells.concat(cells)));
+          if (Object.keys(st.found).length === st.words.length) {
+            game.status = "done";
+            game.winner = currentUser;
+          }
+          gameUiTemp.wsStart = null;
+          gameUiTemp.wsHoverKeys = null;
+          gameUiTemp.wsDragging = false;
+          commitGameUpdate(game);
+          return true;
+        }
+        return false;
+      }
 
       for (let r = 0; r < 10; r++) {
         for (let c = 0; c < 10; c++) {
           const cell = document.createElement("div");
           const key = r + "," + c;
           const isFound = st.foundCells.includes(key);
-          const isSel = gameUiTemp.wsStart && gameUiTemp.wsStart.r === r && gameUiTemp.wsStart.c === c;
-          cell.className = "ws-cell" + (isFound ? " found" : isSel ? " selected" : "");
+          cell.className = "ws-cell" + (isFound ? " found" : "");
+          cell.dataset.r = r;
+          cell.dataset.c = c;
           cell.textContent = st.grid[r][c];
+          cellEls[key] = cell;
+
           if (game.status === "active") {
-            cell.addEventListener("click", () => {
-              if (!gameUiTemp.wsStart) {
-                gameUiTemp.wsStart = { r: r, c: c };
-                renderActiveGameArena();
+            cell.addEventListener("pointerdown", (e) => {
+              e.preventDefault();
+              if (gameUiTemp.wsStart && (gameUiTemp.wsStart.r !== r || gameUiTemp.wsStart.c !== c)) {
+                const start = gameUiTemp.wsStart;
+                gameUiTemp.wsStart = null;
+                gameUiTemp.wsHoverKeys = null;
+                gameUiTemp.wsDragging = false;
+                if (!trySubmitSelection(start, { r: r, c: c })) {
+                  paintSelection();
+                }
                 return;
               }
-              const sr = gameUiTemp.wsStart.r, sc = gameUiTemp.wsStart.c;
-              gameUiTemp.wsStart = null;
-              const dr = Math.sign(r - sr), dc = Math.sign(c - sc);
-              const len = Math.max(Math.abs(r - sr), Math.abs(c - sc)) + 1;
-              if ((dr === 0 || dc === 0 || Math.abs(r - sr) === Math.abs(c - sc)) && len > 1) {
-                let word = "", cells = [];
-                for (let i = 0; i < len; i++) {
-                  const rr = sr + dr * i, cc = sc + dc * i;
-                  word += st.grid[rr][cc];
-                  cells.push(rr + "," + cc);
-                }
-                const rev = word.split("").reverse().join("");
-                const match = st.words.find(w => (w === word || w === rev) && !st.found[w]);
-                if (match) {
-                  st.found[match] = currentUser;
-                  st.foundCells = Array.from(new Set(st.foundCells.concat(cells)));
-                  if (Object.keys(st.found).length === st.words.length) {
-                    game.status = "done";
-                    game.winner = currentUser;
-                  }
-                  commitGameUpdate(game);
-                  return;
-                }
-              }
-              renderActiveGameArena();
+              gameUiTemp.wsDragging = true;
+              gameUiTemp.wsStart = { r: r, c: c };
+              gameUiTemp.wsEnd = { r: r, c: c };
+              gameUiTemp.wsHoverKeys = [key];
+              paintSelection();
             });
           }
           grid.appendChild(cell);
         }
       }
+
+      if (game.status === "active") {
+        grid.addEventListener("pointermove", (e) => {
+          if (!gameUiTemp.wsDragging || !gameUiTemp.wsStart) return;
+          const target = document.elementFromPoint(e.clientX, e.clientY);
+          if (!target || !target.classList.contains("ws-cell")) return;
+          const rr = parseInt(target.dataset.r, 10);
+          const cc = parseInt(target.dataset.c, 10);
+          if (isNaN(rr) || isNaN(cc)) return;
+          gameUiTemp.wsEnd = { r: rr, c: cc };
+          gameUiTemp.wsHoverKeys = getLineCells(gameUiTemp.wsStart, gameUiTemp.wsEnd);
+          paintSelection();
+        });
+
+        const finishDrag = () => {
+          if (!gameUiTemp.wsDragging) return;
+          gameUiTemp.wsDragging = false;
+          const start = gameUiTemp.wsStart;
+          const end = gameUiTemp.wsEnd;
+          if (start && end && (start.r !== end.r || start.c !== end.c)) {
+            const matched = trySubmitSelection(start, end);
+            gameUiTemp.wsStart = null;
+            gameUiTemp.wsHoverKeys = null;
+            if (!matched) paintSelection();
+          }
+        };
+        grid.addEventListener("pointerup", finishDrag);
+        grid.addEventListener("pointercancel", finishDrag);
+      }
+
+      paintSelection();
       el.appendChild(grid);
 
       const wordsBar = document.createElement("div");
@@ -4252,6 +4729,157 @@
         wordsBar.appendChild(pill);
       });
       el.appendChild(wordsBar);
+    }
+
+    const BMO_CARD_DECK = [
+      { name: "BMO Chop!", icon: "🥊", type: "atk", val: 4, desc: "Deal 4 damage to 1 opponent" },
+      { name: "Laser Beam", icon: "⚡", type: "atk", val: 6, desc: "Deal 6 damage to 1 opponent" },
+      { name: "Dance Party", icon: "🎵", type: "aoe", val: 3, desc: "Deal 3 damage to ALL opponents" },
+      { name: "Battery Charge", icon: "🔋", type: "heal", val: 5, desc: "Restore +5 HP" },
+      { name: "Football Shield", icon: "🛡️", type: "shield", val: 4, desc: "Gain +4 Shield" },
+      { name: "Skateboard Flip", icon: "🛹", type: "combo", val: 2, desc: "+2 HP & deal 2 damage" },
+      { name: "Swap Batteries", icon: "🔄", type: "steal", val: 3, desc: "Steal 3 HP from 1 opponent" },
+      { name: "Pixel Blast", icon: "👾", type: "atk", val: 5, desc: "Deal 5 damage to 1 opponent" }
+    ];
+
+    function drawBmoCard() {
+      return Object.assign({}, BMO_CARD_DECK[Math.floor(Math.random() * BMO_CARD_DECK.length)]);
+    }
+
+    function initCardWarsState(players) {
+      const hp = {}, shield = {}, hands = {};
+      players.forEach(p => {
+        hp[p] = 20;
+        shield[p] = 0;
+        hands[p] = [drawBmoCard(), drawBmoCard(), drawBmoCard(), drawBmoCard()];
+      });
+      return {
+        players: players.slice(),
+        hp: hp,
+        shield: shield,
+        hands: hands,
+        log: "BMO's Card Wars started! " + players[0] + " goes first."
+      };
+    }
+
+    function renderCardWars(game, el) {
+      const st = game.state;
+      const canAct = game.status === "active" && game.turn === currentUser;
+      const players = st.players || game.players || [];
+
+      const logEl = document.createElement("div");
+      logEl.style.fontSize = "13px";
+      logEl.style.color = "#93c5fd";
+      logEl.style.marginBottom = "10px";
+      logEl.textContent = st.log || "";
+      el.appendChild(logEl);
+
+      const pGrid = document.createElement("div");
+      pGrid.className = "cw-players";
+      players.forEach(p => {
+        const hpVal = Math.max(0, st.hp[p] || 0);
+        const shVal = st.shield[p] || 0;
+        const box = document.createElement("div");
+        box.className = "cw-player-box" + (game.turn === p && game.status === "active" ? " is-turn" : "");
+        box.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">' +
+          '<span>' + p + '</span><span>❤️ ' + hpVal + (shVal ? ' 🛡️' + shVal : '') + '</span></div>' +
+          '<div class="cw-hp-bar"><div class="cw-hp-fill" style="width:' + Math.min(100, (hpVal / 25) * 100) + '%;background:' + (hpVal <= 6 ? '#ef4444' : '#38ad6b') + ';"></div></div>';
+        pGrid.appendChild(box);
+      });
+      el.appendChild(pGrid);
+
+      if (canAct) {
+        const opponents = players.filter(p => p !== currentUser && (st.hp[p] || 0) > 0);
+        if (!gameUiTemp.cwTarget || !opponents.includes(gameUiTemp.cwTarget)) {
+          gameUiTemp.cwTarget = opponents[0] || "";
+        }
+
+        if (opponents.length > 1) {
+          const tgtRow = document.createElement("div");
+          tgtRow.style.display = "flex";
+          tgtRow.style.gap = "6px";
+          tgtRow.style.flexWrap = "wrap";
+          tgtRow.style.alignItems = "center";
+          tgtRow.style.marginBottom = "6px";
+          tgtRow.innerHTML = '<span style="font-size:12px;color:#9ca3af;">Target:</span>';
+          opponents.forEach(oppName => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "games-subtab-btn" + (gameUiTemp.cwTarget === oppName ? " active" : "");
+            btn.style.padding = "4px 10px";
+            btn.style.fontSize = "12px";
+            btn.textContent = oppName;
+            btn.addEventListener("click", () => {
+              gameUiTemp.cwTarget = oppName;
+              renderActiveGameArena();
+            });
+            tgtRow.appendChild(btn);
+          });
+          el.appendChild(tgtRow);
+        }
+
+        const hand = st.hands[currentUser] || [];
+        const handEl = document.createElement("div");
+        handEl.className = "cw-hand";
+        hand.forEach((card, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cw-card-btn";
+          btn.innerHTML = '<div style="font-size:14px;font-weight:700;">' + card.icon + ' ' + card.name + '</div>' +
+            '<div style="font-size:11px;color:#9ca3af;">' + card.desc + '</div>';
+          btn.addEventListener("click", () => {
+            const target = gameUiTemp.cwTarget || opponents[0];
+            function applyDmg(who, dmg) {
+              const blocked = Math.min(st.shield[who] || 0, dmg);
+              st.shield[who] = (st.shield[who] || 0) - blocked;
+              const net = dmg - blocked;
+              st.hp[who] = Math.max(0, (st.hp[who] || 0) - net);
+              return net;
+            }
+
+            if (card.type === "atk" && target) {
+              const dealt = applyDmg(target, card.val);
+              st.log = currentUser + " played " + card.name + " on " + target + " (-" + dealt + " HP)!";
+            } else if (card.type === "aoe") {
+              opponents.forEach(o => applyDmg(o, card.val));
+              st.log = currentUser + " started a Dance Party (-" + card.val + " HP to everyone)!";
+            } else if (card.type === "heal") {
+              st.hp[currentUser] = Math.min(25, (st.hp[currentUser] || 0) + card.val);
+              st.log = currentUser + " used Battery Charge (+" + card.val + " HP)!";
+            } else if (card.type === "shield") {
+              st.shield[currentUser] = (st.shield[currentUser] || 0) + card.val;
+              st.log = currentUser + " raised Football Shield (+" + card.val + " Shield)!";
+            } else if (card.type === "combo" && target) {
+              st.hp[currentUser] = Math.min(25, (st.hp[currentUser] || 0) + card.val);
+              const dealt = applyDmg(target, card.val);
+              st.log = currentUser + " did a Skateboard Flip (+" + card.val + " HP, -" + dealt + " HP to " + target + ")!";
+            } else if (card.type === "steal" && target) {
+              const dealt = applyDmg(target, card.val);
+              st.hp[currentUser] = Math.min(25, (st.hp[currentUser] || 0) + dealt);
+              st.log = currentUser + " swapped batteries with " + target + " (stole " + dealt + " HP)!";
+            }
+
+            hand.splice(idx, 1);
+            hand.push(drawBmoCard());
+
+            const alive = players.filter(p => (st.hp[p] || 0) > 0);
+            if (alive.length <= 1) {
+              game.status = "done";
+              game.winner = alive[0] || currentUser;
+              st.log += " " + game.winner + " wins!";
+            } else {
+              let nextIdx = (players.indexOf(currentUser) + 1) % players.length;
+              while ((st.hp[players[nextIdx]] || 0) <= 0) {
+                nextIdx = (nextIdx + 1) % players.length;
+              }
+              game.turn = players[nextIdx];
+            }
+            commitGameUpdate(game);
+          });
+          handEl.appendChild(btn);
+        });
+        el.appendChild(handEl);
+      }
     }
 
     function renderMonopoly(game, el) {
