@@ -2902,16 +2902,24 @@
         id: "dream-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         author: currentUser,
         text: text,
-        imageUrl: buildDreamImageUrl(text),
+        imageUrl: hasBackend() ? "" : makeFallbackDreamSvg(text, userColors[currentUser] || "#7c3aed"),
         createdAt: new Date().toISOString()
       };
 
       if (hasBackend()) {
-        showBanner("dreamStatusBanner", "info", "Posting dream & generating AI image...");
+        showBanner("dreamStatusBanner", "info", "Posting dream & generating Nano Banana image...");
         try {
           const data = await callBackendPost({ action: "addDream", dream: newDream });
           if (data && data.ok) {
             applyBackendState(data);
+            document.getElementById("dreamTextInput").value = "";
+            renderDreams();
+            if (data.dreamError) {
+              showBanner("dreamStatusBanner", "error", "Dream posted, but Nano Banana returned: " + data.dreamError);
+            } else {
+              showBanner("dreamStatusBanner", "success", "Dream pinned to the wall with Nano Banana!");
+            }
+            return;
           } else {
             showBanner("dreamStatusBanner", "error", (data && data.error) || "Could not post dream.");
             return;
@@ -2927,7 +2935,7 @@
 
       document.getElementById("dreamTextInput").value = "";
       renderDreams();
-      showBanner("dreamStatusBanner", "success", "Dream pinned to the wall! AI image is rendering...");
+      showBanner("dreamStatusBanner", "success", "Dream pinned to the wall!");
     }
 
     function renderDreams() {
