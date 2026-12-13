@@ -32,9 +32,42 @@
       font-weight: 700;
       color: #4fc3f7;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .sub-badge {
       font-size: 12px;
       color: #9ca3af;
+    }
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #1e222b;
+      border: 1px solid #2e3442;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #353c4a;
+      color: #9ca3af;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .logout-btn:hover {
+      color: #f87171;
+      border-color: #f87171;
     }
 
     .container {
@@ -46,6 +79,47 @@
       flex-direction: column;
       gap: 18px;
       flex: 1;
+    }
+
+    /* Centered Auth / Login Window */
+    .auth-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #1e222b;
+      border: 1px solid #2e3442;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .auth-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f3f4f6;
+      margin-bottom: 6px;
+    }
+    .auth-desc {
+      font-size: 13px;
+      color: #9ca3af;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .auth-field {
+      margin-bottom: 12px;
+    }
+    .auth-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .auth-actions .bmo-btn {
+      margin-top: 0;
     }
 
     .main-grid {
@@ -83,11 +157,6 @@
       margin-bottom: 10px;
     }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
-
     input[type="text"],
     input[type="password"],
     select,
@@ -101,10 +170,6 @@
       font-size: 14px;
       font-family: inherit;
       outline: none;
-    }
-    .input-row input[type="text"] {
-      flex: 1;
-      width: auto;
     }
     input[type="text"]:focus,
     input[type="password"]:focus,
@@ -172,13 +237,6 @@
       border: 0;
       border-top: 1px solid #2e3442;
       margin: 14px 0;
-    }
-
-    #msgStatus {
-      margin-top: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #9ca3af;
     }
 
     /* Message Board (Group Chat) */
@@ -283,6 +341,23 @@
       flex-direction: column;
       gap: 10px;
     }
+    .posting-as-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #d1d5db;
+    }
+    .posting-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #13161c;
+      border: 1px solid #353c4a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 700;
+    }
     .composer-footer {
       display: flex;
       justify-content: space-between;
@@ -296,11 +371,16 @@
     }
 
     /* Select Your Color Section */
-    .color-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      align-items: start;
+    .color-row-layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .color-controls {
+      flex: 1;
+      min-width: 240px;
     }
     .color-picker-row {
       display: flex;
@@ -340,35 +420,6 @@
       box-shadow: 0 0 0 2px #4fc3f7;
     }
 
-    .pin-panel {
-      background: #13161c;
-      border: 1px solid #2e3442;
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .pin-panel-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #f3f4f6;
-      margin-bottom: 6px;
-    }
-    .pin-panel-desc {
-      font-size: 12px;
-      color: #9ca3af;
-      margin-bottom: 10px;
-      line-height: 1.4;
-    }
-    .pin-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .pin-actions .bmo-btn {
-      width: auto;
-      flex: 1;
-      margin-top: 0;
-    }
     .status-banner {
       margin-top: 10px;
       padding: 9px 12px;
@@ -401,9 +452,29 @@
       border: 1px solid #f59e0b;
       background: #1f1b16;
       display: none;
+      width: 100%;
+      max-width: 520px;
+      margin: 20px auto 0;
     }
     .admin-reset-card .card-label {
       color: #fbbf24;
+    }
+    .pin-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .pin-actions .bmo-btn {
+      width: auto;
+      flex: 1;
+      margin-top: 0;
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
     }
 
     .preview-pill {
@@ -412,7 +483,6 @@
       border-radius: 14px;
       font-size: 13px;
       font-weight: 600;
-      margin-top: 8px;
     }
 
     @media (max-width: 840px) {
@@ -429,45 +499,144 @@
 <body>
   <header>
     <div class="title">The Totally Amazing Family Message Board</div>
-    <div class="sub-badge" id="sync-status">Family Hub Ready</div>
+    <div class="header-right">
+      <span id="headerUserPill" class="user-pill"></span>
+      <button type="button" id="logoutBtn" class="logout-btn" onclick="logoutUser()">Log Out</button>
+      <div class="sub-badge" id="sync-status">Local Preview Mode</div>
+    </div>
   </header>
 
-  <main class="container">
-    <!-- Admin PIN Reset Panel (shown when opened via Dad's email reset link) -->
-    <section id="adminResetCard" class="card admin-reset-card">
-      <div class="card-label">Dad's PIN Reset Portal</div>
-      <p id="adminResetDesc" class="msg-desc" style="color:#fde68a;">
-        Enter a new Color PIN for the requested family member.
-      </p>
-      <div class="color-grid">
-        <div>
-          <label class="field-label" for="adminResetNewPin">New Color PIN</label>
-          <input type="password" id="adminResetNewPin" maxlength="20" placeholder="Enter new PIN..." />
-        </div>
-        <div>
-          <label class="field-label" for="adminResetConfirmPin">Confirm New PIN</label>
-          <input type="password" id="adminResetConfirmPin" maxlength="20" placeholder="Re-enter new PIN..." />
-        </div>
+  <!-- Admin PIN Reset Panel (shown when opened via Dad's email reset link) -->
+  <section id="adminResetCard" class="card admin-reset-card">
+    <div class="card-label">Dad's PIN Reset Portal</div>
+    <p id="adminResetDesc" class="msg-desc" style="color:#fde68a;">
+      Enter a new 4–6 digit numeric PIN for the requested family member.
+    </p>
+    <div class="color-grid">
+      <div>
+        <label class="field-label" for="adminResetNewPin">New PIN (4–6 digits)</label>
+        <input type="password" id="adminResetNewPin" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="4–6 digits..." oninput="sanitizePinInput(this)" />
       </div>
-      <div class="pin-actions" style="margin-top:12px;">
-        <button type="button" class="bmo-btn bmo-btn-amber" onclick="saveAdminPinReset()">Save New PIN</button>
-        <button type="button" class="bmo-btn bmo-btn-muted" onclick="closeAdminReset()">Back to Board</button>
+      <div>
+        <label class="field-label" for="adminResetConfirmPin">Confirm New PIN</label>
+        <input type="password" id="adminResetConfirmPin" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="Re-enter PIN..." oninput="sanitizePinInput(this)" />
       </div>
-      <div id="adminResetStatus" class="status-banner"></div>
-    </section>
+    </div>
+    <div class="pin-actions" style="margin-top:12px;">
+      <button type="button" class="bmo-btn bmo-btn-amber" onclick="saveAdminPinReset()">Save New PIN</button>
+      <button type="button" class="bmo-btn bmo-btn-muted" onclick="closeAdminReset()">Back to Login</button>
+    </div>
+    <div id="adminResetStatus" class="status-banner"></div>
+  </section>
 
+  <!-- Initial Login Window -->
+  <section id="loginScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="card-label">Family Login</div>
+      <div class="auth-title">Welcome Back!</div>
+      <p class="auth-desc">
+        Select your name and enter your 4–6 digit PIN to access the message board.
+      </p>
+
+      <form id="loginForm" autocomplete="on" onsubmit="handleLoginSubmit(event)">
+        <div class="auth-field">
+          <label class="field-label" for="loginUserSelect">Select Your Name</label>
+          <select id="loginUserSelect" name="username" autocomplete="username" onchange="clearBanner('loginStatusBanner')"></select>
+        </div>
+
+        <div class="auth-field">
+          <label class="field-label" for="loginPinInput">PIN (4–6 Numbers)</label>
+          <input
+            type="password"
+            id="loginPinInput"
+            name="password"
+            autocomplete="current-password"
+            inputmode="numeric"
+            pattern="[0-9]{4,6}"
+            minlength="4"
+            maxlength="6"
+            placeholder="Enter 4–6 digit PIN..."
+            oninput="sanitizePinInput(this)"
+            required
+          />
+        </div>
+
+        <div class="auth-actions">
+          <button type="submit" class="bmo-btn bmo-btn-green" style="flex:1;">Log In</button>
+          <button type="button" class="bmo-btn bmo-btn-muted" style="flex:1;" onclick="requestPinResetFromLogin()">Reset PIN</button>
+        </div>
+      </form>
+
+      <div id="loginStatusBanner" class="status-banner"></div>
+    </div>
+  </section>
+
+  <!-- First-Time Unique PIN Setup Window (shown after logging in with default 543210) -->
+  <section id="setUniquePinScreen" class="auth-wrap" style="display:none;">
+    <div class="auth-card">
+      <div class="card-label">First-Time Setup</div>
+      <div class="auth-title">Select your unique PIN</div>
+      <p class="auth-desc" id="uniquePinDesc">
+        You logged in with the default PIN. Please select your own unique PIN using between <strong>4 and 6 digits</strong> (numbers only).
+      </p>
+
+      <form id="uniquePinForm" autocomplete="on" onsubmit="handleSetUniquePin(event)">
+        <input type="text" id="uniquePinUsernameMirror" name="username" autocomplete="username" style="display:none;" readonly />
+
+        <div class="auth-field">
+          <label class="field-label" for="uniquePinInput">New Unique PIN (4–6 Digits)</label>
+          <input
+            type="password"
+            id="uniquePinInput"
+            name="new-password"
+            autocomplete="new-password"
+            inputmode="numeric"
+            pattern="[0-9]{4,6}"
+            minlength="4"
+            maxlength="6"
+            placeholder="Enter 4–6 digits..."
+            oninput="sanitizePinInput(this)"
+            required
+          />
+        </div>
+
+        <div class="auth-field">
+          <label class="field-label" for="uniquePinConfirmInput">Confirm Unique PIN</label>
+          <input
+            type="password"
+            id="uniquePinConfirmInput"
+            autocomplete="new-password"
+            inputmode="numeric"
+            pattern="[0-9]{4,6}"
+            minlength="4"
+            maxlength="6"
+            placeholder="Re-enter 4–6 digits..."
+            oninput="sanitizePinInput(this)"
+            required
+          />
+        </div>
+
+        <button type="submit" class="bmo-btn bmo-btn-green">Save Unique PIN &amp; Enter Board</button>
+      </form>
+
+      <div id="uniquePinStatusBanner" class="status-banner"></div>
+    </div>
+  </section>
+
+  <!-- Main Logged-In Dashboard -->
+  <main id="appDashboard" class="container" style="display:none;">
     <div class="main-grid">
       <!-- Message Board -->
       <section class="card board-card">
         <div class="card-label">Family Message Board</div>
-        <p class="msg-desc">Select your name and post a message to the group board.</p>
+        <p class="msg-desc">Post a message to the group board. Messages stay synced and remember your bubble color.</p>
 
         <div id="boardFeed" class="board-feed" aria-live="polite"></div>
 
         <div class="board-composer">
-          <div>
-            <label class="field-label" for="boardUserSelect">Your Name</label>
-            <select id="boardUserSelect" onchange="renderBoard()"></select>
+          <div class="posting-as-bar">
+            <span>Posting as:</span>
+            <span id="postingAsBadge" class="posting-badge"></span>
           </div>
 
           <div>
@@ -483,7 +652,7 @@
         </div>
       </section>
 
-      <!-- Right Column: Arduino Messenger + BMOnian Translator -->
+      <!-- Right Column: BMOnian Translator -->
       <div class="side-stack">
         <section class="card">
           <div class="card-label">BMOnian Translator (Badlands)</div>
@@ -517,62 +686,40 @@
       </div>
     </div>
 
-    <!-- Select Your Color Section (Very Bottom) -->
+    <!-- Select Your Color Section (Very Bottom, no PIN needed once logged in) -->
     <section class="card" id="colorSettingsSection">
       <div class="card-label">Select Your Color</div>
-      <p class="msg-desc">Pick your name to customize your message bubble color. First-time changes ask you to set a Color PIN to protect your profile.</p>
+      <p class="msg-desc" id="colorSectionDesc">Customize your message bubble color.</p>
 
-      <div class="color-grid">
-        <div>
-          <label class="field-label" for="colorUserSelect">Select Your Name</label>
-          <select id="colorUserSelect" onchange="onColorUserChange()"></select>
-
-          <div style="margin-top:12px;">
-            <label class="field-label" for="colorPickerInput">Choose Bubble Color</label>
-            <div class="color-picker-row">
-              <input type="color" id="colorPickerInput" oninput="onColorInputPreview()" />
-              <span id="colorPreviewPill" class="preview-pill">Preview Bubble</span>
-            </div>
-            <div id="swatchRow" class="swatch-row"></div>
+      <div class="color-row-layout">
+        <div class="color-controls">
+          <label class="field-label" for="colorPickerInput">Choose Bubble Color</label>
+          <div class="color-picker-row">
+            <input type="color" id="colorPickerInput" oninput="onColorInputPreview()" />
+            <span id="colorPreviewPill" class="preview-pill">Preview Bubble</span>
           </div>
+          <div id="swatchRow" class="swatch-row"></div>
         </div>
 
-        <div class="pin-panel">
-          <div id="pinPanelTitle" class="pin-panel-title">Set Color PIN</div>
-          <p id="pinPanelDesc" class="pin-panel-desc"></p>
-
-          <div id="pinSetFields">
-            <label class="field-label" for="newPinInput">Set Color PIN</label>
-            <input type="password" id="newPinInput" maxlength="20" placeholder="Create a PIN (min 4 chars)..." />
-            <div style="margin-top:8px;">
-              <label class="field-label" for="confirmPinInput">Confirm Color PIN</label>
-              <input type="password" id="confirmPinInput" maxlength="20" placeholder="Re-enter your PIN..." />
-            </div>
-            <button type="button" class="bmo-btn bmo-btn-green" onclick="saveFirstPinAndColor()">Set Color PIN &amp; Save Color</button>
-          </div>
-
-          <div id="pinVerifyFields" style="display:none;">
-            <label class="field-label" for="verifyPinInput">Enter Your Color PIN</label>
-            <input type="password" id="verifyPinInput" maxlength="20" placeholder="Enter your PIN to change color..." onkeydown="if(event.key==='Enter') verifyPinAndSaveColor()" />
-            <div class="pin-actions">
-              <button type="button" class="bmo-btn bmo-btn-blue" onclick="verifyPinAndSaveColor()">Save Color</button>
-              <button type="button" class="bmo-btn bmo-btn-muted" onclick="requestPinReset()">Reset PIN</button>
-            </div>
-          </div>
-
-          <div id="colorStatusBanner" class="status-banner"></div>
+        <div style="min-width:180px;">
+          <button type="button" class="bmo-btn bmo-btn-blue" style="margin-top:0;" onclick="saveUserColor()">Save Color</button>
         </div>
       </div>
+
+      <div id="colorStatusBanner" class="status-banner"></div>
     </section>
   </main>
 
   <script>
     // ===================== GOOGLE APPS SCRIPT BACKEND =====================
     // Paste your deployed Google Apps Script Web App URL between the quotes below:
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztrmgyT35CtdngBdNxbVUTYrn5LQhC-pe9nywfRgq4UHJ8lweMMclZWkryrLhz3yoRkA/exec";
+    const APPS_SCRIPT_URL = "";
 
-    // ===================== FAMILY USERS & DEFAULT COLORS =====================
+    // ===================== FAMILY USERS, DEFAULTS & SESSION =====================
     const FAMILY_USERS = ["Evan", "Emily", "Abby", "Mom", "Dad", "Grandpa"];
+    const DEFAULT_PIN = "543210";
+    const SESSION_DURATION_MS = 12 * 60 * 60 * 1000; // 12 hours
+    const SESSION_COOKIE_NAME = "bmo_family_session";
 
     const DEFAULT_COLORS = {
       "Evan":    "#2563eb",
@@ -590,10 +737,11 @@
     ];
 
     const STORAGE_KEYS = {
-      MESSAGES: "bmo_board_messages_v1",
-      COLORS:   "bmo_user_colors_v1",
-      PINS:     "bmo_user_pins_v1",
-      RESETS:   "bmo_pin_reset_tokens_v1"
+      MESSAGES: "bmo_board_messages_v2",
+      COLORS:   "bmo_user_colors_v2",
+      PINS:     "bmo_user_pins_v2",
+      RESETS:   "bmo_pin_reset_tokens_v2",
+      SESSION:  "bmo_family_session_v2"
     };
 
     function safeLoadJSON(key, fallback) {
@@ -620,9 +768,15 @@
 
     let userColors = Object.assign({}, DEFAULT_COLORS, safeLoadJSON(STORAGE_KEYS.COLORS, {}));
     let userPins = safeLoadJSON(STORAGE_KEYS.PINS, {});
-    let userHasPin = {};
-    FAMILY_USERS.forEach(u => { userHasPin[u] = Boolean(userPins[u]); });
+    FAMILY_USERS.forEach(u => {
+      if (!userPins[u]) userPins[u] = DEFAULT_PIN;
+    });
     let resetTokens = safeLoadJSON(STORAGE_KEYS.RESETS, {});
+
+    let currentUser = null;
+    let pendingFirstTimeUser = null;
+    let pendingFirstTimeCurrentPin = null;
+    let syncIntervalId = null;
 
     function hasBackend() {
       return Boolean(APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim().startsWith("https://"));
@@ -653,11 +807,11 @@
       if (data.colors && typeof data.colors === "object") {
         userColors = Object.assign({}, DEFAULT_COLORS, data.colors);
       }
-      if (data.hasPin && typeof data.hasPin === "object") {
-        userHasPin = Object.assign({}, userHasPin, data.hasPin);
+      if (currentUser) {
+        renderBoard();
+        updateHeaderUserUI();
+        onColorInputPreview();
       }
-      renderBoard();
-      refreshPinPanelState();
     }
 
     async function syncFromBackend() {
@@ -679,11 +833,272 @@
       }
     }
 
+    // ===================== 12-HOUR SESSION (COOKIE + LOCALSTORAGE) =====================
+    function saveSession(user) {
+      const expiresAt = Date.now() + SESSION_DURATION_MS;
+      const sessionObj = { user: user, expiresAt: expiresAt };
+      safeSaveJSON(STORAGE_KEYS.SESSION, sessionObj);
+      try {
+        const expDate = new Date(expiresAt).toUTCString();
+        document.cookie = SESSION_COOKIE_NAME + "=" + encodeURIComponent(JSON.stringify(sessionObj)) +
+          "; expires=" + expDate + "; path=/; SameSite=Lax";
+      } catch (err) {
+        // Ignore cookie restrictions in sandboxed preview
+      }
+    }
+
+    function loadValidSession() {
+      let sessionObj = safeLoadJSON(STORAGE_KEYS.SESSION, null);
+      if (!sessionObj || !sessionObj.user) {
+        try {
+          const match = document.cookie.split("; ").find(row => row.startsWith(SESSION_COOKIE_NAME + "="));
+          if (match) {
+            sessionObj = JSON.parse(decodeURIComponent(match.split("=").slice(1).join("=")));
+          }
+        } catch (err) {
+          sessionObj = null;
+        }
+      }
+      if (sessionObj && FAMILY_USERS.includes(sessionObj.user) && sessionObj.expiresAt > Date.now()) {
+        return sessionObj.user;
+      }
+      clearSession();
+      return null;
+    }
+
+    function clearSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      } catch (err) {
+        // Ignore
+      }
+      try {
+        document.cookie = SESSION_COOKIE_NAME + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax";
+      } catch (err) {
+        // Ignore
+      }
+    }
+
+    // ===================== PIN VALIDATION & AUTH FLOW =====================
+    function sanitizePinInput(el) {
+      el.value = el.value.replace(/[^0-9]/g, "").slice(0, 6);
+    }
+
+    function isValidPinFormat(pin) {
+      return /^\d{4,6}$/.test(pin);
+    }
+
+    function showAuthView(viewName) {
+      document.getElementById("loginScreen").style.display = viewName === "login" ? "flex" : "none";
+      document.getElementById("setUniquePinScreen").style.display = viewName === "uniquePin" ? "flex" : "none";
+      document.getElementById("appDashboard").style.display = viewName === "dashboard" ? "flex" : "none";
+    }
+
+    function updateHeaderUserUI() {
+      const pill = document.getElementById("headerUserPill");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (currentUser) {
+        const color = userColors[currentUser] || DEFAULT_COLORS[currentUser] || "#2563eb";
+        pill.style.display = "inline-flex";
+        pill.innerHTML = "";
+        const dot = document.createElement("span");
+        dot.className = "bubble-dot";
+        dot.style.backgroundColor = color;
+        const txt = document.createElement("span");
+        txt.textContent = "Logged in as " + currentUser;
+        pill.appendChild(dot);
+        pill.appendChild(txt);
+        logoutBtn.style.display = "inline-block";
+
+        const postBadge = document.getElementById("postingAsBadge");
+        postBadge.innerHTML = "";
+        const pDot = document.createElement("span");
+        pDot.className = "bubble-dot";
+        pDot.style.backgroundColor = color;
+        const pTxt = document.createElement("span");
+        pTxt.textContent = currentUser;
+        postBadge.appendChild(pDot);
+        postBadge.appendChild(pTxt);
+
+        document.getElementById("colorSectionDesc").textContent =
+          "Customize your message bubble color for " + currentUser + ".";
+      } else {
+        pill.style.display = "none";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    function enterDashboardAs(user) {
+      currentUser = user;
+      saveSession(user);
+      showAuthView("dashboard");
+      updateHeaderUserUI();
+
+      const currentColor = userColors[user] || DEFAULT_COLORS[user] || "#2563eb";
+      document.getElementById("colorPickerInput").value = currentColor;
+      onColorInputPreview();
+      clearBanner("colorStatusBanner");
+      clearBanner("boardStatus");
+      renderBoard();
+      syncFromBackend();
+
+      if (!syncIntervalId && hasBackend()) {
+        syncIntervalId = setInterval(syncFromBackend, 10000);
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      pendingFirstTimeUser = null;
+      pendingFirstTimeCurrentPin = null;
+      clearSession();
+      if (syncIntervalId) {
+        clearInterval(syncIntervalId);
+        syncIntervalId = null;
+      }
+      document.getElementById("loginPinInput").value = "";
+      clearBanner("loginStatusBanner");
+      updateHeaderUserUI();
+      showAuthView("login");
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const user = document.getElementById("loginUserSelect").value;
+      const pin = document.getElementById("loginPinInput").value.trim();
+
+      if (!isValidPinFormat(pin)) {
+        showBanner("loginStatusBanner", "error", "PIN must be 4 to 6 numbers.");
+        return;
+      }
+
+      if (hasBackend()) {
+        showBanner("loginStatusBanner", "info", "Checking PIN...");
+        try {
+          const data = await callBackendPost({ action: "login", user: user, pin: pin });
+          if (data && data.ok) {
+            if (data.state) applyBackendState(data.state);
+            if (data.mustChangePin) {
+              promptUniquePinSetup(user, pin);
+            } else {
+              document.getElementById("loginPinInput").value = "";
+              clearBanner("loginStatusBanner");
+              enterDashboardAs(user);
+            }
+            return;
+          }
+          showBanner("loginStatusBanner", "error", (data && data.error) || "Incorrect PIN for " + user + ".");
+        } catch (err) {
+          showBanner("loginStatusBanner", "error", "Network error while logging in.");
+        }
+        return;
+      }
+
+      const savedPin = userPins[user] || DEFAULT_PIN;
+      if (pin !== savedPin) {
+        showBanner("loginStatusBanner", "error", "Incorrect PIN for " + user + ".");
+        return;
+      }
+
+      if (savedPin === DEFAULT_PIN) {
+        promptUniquePinSetup(user, pin);
+      } else {
+        document.getElementById("loginPinInput").value = "";
+        clearBanner("loginStatusBanner");
+        enterDashboardAs(user);
+      }
+    }
+
+    function promptUniquePinSetup(user, currentPin) {
+      pendingFirstTimeUser = user;
+      pendingFirstTimeCurrentPin = currentPin;
+      document.getElementById("uniquePinUsernameMirror").value = user;
+      document.getElementById("uniquePinDesc").innerHTML =
+        "Hi <strong>" + user + "</strong>! Please select your unique PIN using between <strong>4 and 6 digits</strong> (numbers only).";
+      document.getElementById("uniquePinInput").value = "";
+      document.getElementById("uniquePinConfirmInput").value = "";
+      clearBanner("uniquePinStatusBanner");
+      showAuthView("uniquePin");
+    }
+
+    async function handleSetUniquePin(event) {
+      event.preventDefault();
+      if (!pendingFirstTimeUser) return;
+
+      const newPin = document.getElementById("uniquePinInput").value.trim();
+      const confirmPin = document.getElementById("uniquePinConfirmInput").value.trim();
+
+      if (!isValidPinFormat(newPin)) {
+        showBanner("uniquePinStatusBanner", "error", "Please select between 4 and 6 digits (numbers only).");
+        return;
+      }
+      if (newPin === DEFAULT_PIN) {
+        showBanner("uniquePinStatusBanner", "error", "Please choose a unique PIN different from the default 543210.");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showBanner("uniquePinStatusBanner", "error", "PIN entries do not match. Please try again.");
+        return;
+      }
+
+      const user = pendingFirstTimeUser;
+
+      if (hasBackend()) {
+        showBanner("uniquePinStatusBanner", "info", "Saving your unique PIN...");
+        try {
+          const data = await callBackendPost({
+            action: "changeInitialPin",
+            user: user,
+            currentPin: pendingFirstTimeCurrentPin,
+            newPin: newPin
+          });
+          if (data && data.ok) {
+            if (data.state) applyBackendState(data.state);
+            pendingFirstTimeUser = null;
+            pendingFirstTimeCurrentPin = null;
+            enterDashboardAs(user);
+            return;
+          }
+          showBanner("uniquePinStatusBanner", "error", (data && data.error) || "Could not save PIN.");
+        } catch (err) {
+          showBanner("uniquePinStatusBanner", "error", "Network error saving PIN.");
+        }
+        return;
+      }
+
+      userPins[user] = newPin;
+      safeSaveJSON(STORAGE_KEYS.PINS, userPins);
+      pendingFirstTimeUser = null;
+      pendingFirstTimeCurrentPin = null;
+      enterDashboardAs(user);
+    }
+
+    async function requestPinResetFromLogin() {
+      const user = document.getElementById("loginUserSelect").value;
+      const baseHref = window.location.href.split("?")[0].split("#")[0];
+
+      showBanner("loginStatusBanner", "info", "Dad has been contacted with the link to reset your pin 😊");
+
+      if (hasBackend()) {
+        try {
+          await callBackendPost({
+            action: "requestPinReset",
+            user: user,
+            baseUrl: baseHref
+          });
+        } catch (err) {
+          // Keep confirmation banner visible
+        }
+        return;
+      }
+
+      const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      resetTokens[user] = token;
+      safeSaveJSON(STORAGE_KEYS.RESETS, resetTokens);
+    }
+
     // ===================== STANDALONE 1-TO-1 BMONIAN CODEC =====================
-    // Bijective table: multi-letter groups + single letters map 1-to-1 to
-    // scrambled English letters & flipped/sideways characters (e.g. THINK -> XeJꓘ)
     const BMO_LEXICON = [
-      // Multi-letter groups (checked longest-first)
       { plain: "ING", letter: "G", sym: "⟁" },
       { plain: "TH",  letter: "X", sym: "⌬" },
       { plain: "SH",  letter: "Q", sym: "⏣" },
@@ -691,38 +1106,36 @@
       { plain: "PH",  letter: "F", sym: "⚶" },
       { plain: "QU",  letter: "K", sym: "⛨" },
       { plain: "ER",  letter: "R", sym: "◬" },
-      // Single letters (26 unique outputs: normal English + flipped/sideways letters)
-      { plain: "A",   letter: "Ɐ", sym: "⏚" }, // upside-down A
+      { plain: "A",   letter: "Ɐ", sym: "⏚" },
       { plain: "B",   letter: "V", sym: "⧂" },
       { plain: "C",   letter: "D", sym: "⟐" },
       { plain: "D",   letter: "O", sym: "⏢" },
-      { plain: "E",   letter: "Ǝ", sym: "⧃" }, // backwards E
-      { plain: "F",   letter: "Ⅎ", sym: "⚸" }, // upside-down F
+      { plain: "E",   letter: "Ǝ", sym: "⧃" },
+      { plain: "F",   letter: "Ⅎ", sym: "⚸" },
       { plain: "G",   letter: "W", sym: "⛢" },
       { plain: "H",   letter: "C", sym: "◰" },
       { plain: "I",   letter: "e", sym: "⏛" },
       { plain: "J",   letter: "U", sym: "⧆" },
-      { plain: "K",   letter: "ꓘ", sym: "⚹" }, // backwards K
-      { plain: "L",   letter: "ꓶ", sym: "◈" }, // upside-down L
+      { plain: "K",   letter: "ꓘ", sym: "⚹" },
+      { plain: "L",   letter: "ꓶ", sym: "◈" },
       { plain: "M",   letter: "N", sym: "◵" },
       { plain: "N",   letter: "J", sym: "⏞" },
       { plain: "O",   letter: "I", sym: "⧇" },
       { plain: "P",   letter: "M", sym: "⚻" },
       { plain: "Q",   letter: "Y", sym: "⛣" },
-      { plain: "R",   letter: "ꓤ", sym: "◶" }, // backwards R
+      { plain: "R",   letter: "ꓤ", sym: "◶" },
       { plain: "S",   letter: "B", sym: "⏠" },
-      { plain: "T",   letter: "ꓕ", sym: "⧄" }, // upside-down T
+      { plain: "T",   letter: "ꓕ", sym: "⧄" },
       { plain: "U",   letter: "A", sym: "⧅" },
       { plain: "V",   letter: "S", sym: "⏡" },
       { plain: "W",   letter: "P", sym: "⚷" },
       { plain: "X",   letter: "T", sym: "⛥" },
-      { plain: "Y",   letter: "⅄", sym: "◩" }, // upside-down Y
+      { plain: "Y",   letter: "⅄", sym: "◩" },
       { plain: "Z",   letter: "L", sym: "◪" }
     ];
 
     const LETTER_TO_PLAIN = Object.fromEntries(BMO_LEXICON.map(e => [e.letter, e.plain]));
     const SYM_TO_PLAIN    = Object.fromEntries(BMO_LEXICON.map(e => [e.sym, e.plain]));
-    const ALL_SYMS        = new Set(BMO_LEXICON.map(e => e.sym));
 
     function encodeToBmonian(plainInput, useSymbols) {
       const upper = (plainInput || "").toUpperCase();
@@ -872,20 +1285,19 @@
 
     function renderBoard() {
       const feedEl = document.getElementById("boardFeed");
-      const activeUser = document.getElementById("boardUserSelect").value;
       feedEl.innerHTML = "";
 
       if (boardMessages.length === 0) {
         const empty = document.createElement("div");
         empty.className = "board-empty";
-        empty.textContent = "No messages yet. Pick your name below and post the first message!";
+        empty.textContent = "No messages yet. Post the first message below!";
         feedEl.appendChild(empty);
         return;
       }
 
       boardMessages.forEach(item => {
         const wrap = document.createElement("div");
-        wrap.className = "bubble-wrap" + (item.author === activeUser ? " is-self" : "");
+        wrap.className = "bubble-wrap" + (item.author === currentUser ? " is-self" : "");
 
         const color = userColors[item.author] || DEFAULT_COLORS[item.author] || "#2563eb";
         const textColor = getContrastTextColor(color);
@@ -943,7 +1355,10 @@
     }
 
     async function postBoardMessage() {
-      const author = document.getElementById("boardUserSelect").value;
+      if (!currentUser) {
+        showBanner("boardStatus", "error", "Please log in first.");
+        return;
+      }
       const inputEl = document.getElementById("boardMsgInput");
       const text = inputEl.value.trim();
 
@@ -955,7 +1370,7 @@
       if (hasBackend()) {
         showBanner("boardStatus", "info", "Posting message...");
         try {
-          const data = await callBackendPost({ action: "postMessage", author: author, text: text });
+          const data = await callBackendPost({ action: "postMessage", author: currentUser, text: text });
           if (data && data.ok) {
             inputEl.value = "";
             clearBanner("boardStatus");
@@ -971,7 +1386,7 @@
 
       boardMessages.push({
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-        author: author,
+        author: currentUser,
         text: text,
         createdAt: new Date().toISOString()
       });
@@ -982,7 +1397,7 @@
       renderBoard();
     }
 
-    // ===================== SELECT YOUR COLOR & PIN PROTECTION =====================
+    // ===================== SELECT YOUR COLOR (NO PIN NEEDED WHEN LOGGED IN) =====================
     function renderSwatches(selectedColor) {
       const row = document.getElementById("swatchRow");
       row.innerHTML = "";
@@ -1002,7 +1417,7 @@
     }
 
     function onColorInputPreview() {
-      const user = document.getElementById("colorUserSelect").value;
+      const user = currentUser || "You";
       const picked = document.getElementById("colorPickerInput").value;
       const pill = document.getElementById("colorPreviewPill");
       pill.style.backgroundColor = picked;
@@ -1011,154 +1426,35 @@
       renderSwatches(picked);
     }
 
-    function refreshPinPanelState() {
-      const user = document.getElementById("colorUserSelect").value;
-      const hasPin = hasBackend() ? Boolean(userHasPin[user]) : Boolean(userPins[user]);
-      const setFields = document.getElementById("pinSetFields");
-      const verifyFields = document.getElementById("pinVerifyFields");
-      const titleEl = document.getElementById("pinPanelTitle");
-      const descEl = document.getElementById("pinPanelDesc");
-
-      if (hasPin) {
-        setFields.style.display = "none";
-        verifyFields.style.display = "block";
-        titleEl.textContent = "PIN Required for " + user;
-        descEl.textContent = "Enter your Color PIN to save a new bubble color, or request a PIN reset.";
-      } else {
-        setFields.style.display = "block";
-        verifyFields.style.display = "none";
-        titleEl.textContent = "Set Color PIN for " + user;
-        descEl.textContent = "First time changing your color? Set a Color PIN to protect your profile from unwanted color changes.";
-      }
-    }
-
-    function onColorUserChange() {
-      const user = document.getElementById("colorUserSelect").value;
-      const currentColor = userColors[user] || DEFAULT_COLORS[user] || "#2563eb";
-      document.getElementById("colorPickerInput").value = currentColor;
-      onColorInputPreview();
-
-      document.getElementById("newPinInput").value = "";
-      document.getElementById("confirmPinInput").value = "";
-      document.getElementById("verifyPinInput").value = "";
-      clearBanner("colorStatusBanner");
-      refreshPinPanelState();
-    }
-
-    async function saveFirstPinAndColor() {
-      const user = document.getElementById("colorUserSelect").value;
-      const pin1 = document.getElementById("newPinInput").value.trim();
-      const pin2 = document.getElementById("confirmPinInput").value.trim();
+    async function saveUserColor() {
+      if (!currentUser) return;
       const pickedColor = document.getElementById("colorPickerInput").value;
 
-      if (pin1.length < 4) {
-        showBanner("colorStatusBanner", "error", "Please enter a Color PIN of at least 4 characters.");
-        return;
-      }
-      if (pin1 !== pin2) {
-        showBanner("colorStatusBanner", "error", "Your PIN entries do not match. Please try again.");
-        return;
-      }
-
       if (hasBackend()) {
-        showBanner("colorStatusBanner", "info", "Saving Color PIN...");
+        showBanner("colorStatusBanner", "info", "Saving color...");
         try {
           const data = await callBackendPost({
-            action: "setFirstPinAndColor",
-            user: user,
-            pin: pin1,
+            action: "saveColor",
+            user: currentUser,
             color: pickedColor
           });
           if (data && data.ok) {
             applyBackendState(data);
-            onColorUserChange();
-            showBanner("colorStatusBanner", "success", "Color PIN set and bubble color updated for " + user + "!");
+            showBanner("colorStatusBanner", "success", "Bubble color updated for " + currentUser + "!");
             return;
           }
-          showBanner("colorStatusBanner", "error", (data && data.error) || "Could not save Color PIN.");
+          showBanner("colorStatusBanner", "error", (data && data.error) || "Could not save color.");
         } catch (err) {
-          showBanner("colorStatusBanner", "error", "Network error saving Color PIN.");
+          showBanner("colorStatusBanner", "error", "Network error saving color.");
         }
         return;
       }
 
-      userPins[user] = pin1;
-      userHasPin[user] = true;
-      userColors[user] = pickedColor;
-      safeSaveJSON(STORAGE_KEYS.PINS, userPins);
+      userColors[currentUser] = pickedColor;
       safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
-
-      onColorUserChange();
+      updateHeaderUserUI();
       renderBoard();
-      showBanner("colorStatusBanner", "success", "Color PIN set and bubble color updated for " + user + "!");
-    }
-
-    async function verifyPinAndSaveColor() {
-      const user = document.getElementById("colorUserSelect").value;
-      const enteredPin = document.getElementById("verifyPinInput").value.trim();
-      const pickedColor = document.getElementById("colorPickerInput").value;
-
-      if (!enteredPin) {
-        showBanner("colorStatusBanner", "error", "Please enter your Color PIN.");
-        return;
-      }
-
-      if (hasBackend()) {
-        showBanner("colorStatusBanner", "info", "Verifying PIN...");
-        try {
-          const data = await callBackendPost({
-            action: "verifyPinAndSaveColor",
-            user: user,
-            pin: enteredPin,
-            color: pickedColor
-          });
-          if (data && data.ok) {
-            document.getElementById("verifyPinInput").value = "";
-            applyBackendState(data);
-            showBanner("colorStatusBanner", "success", "Bubble color updated for " + user + "!");
-            return;
-          }
-          showBanner("colorStatusBanner", "error", (data && data.error) || "Incorrect Color PIN for " + user + ".");
-        } catch (err) {
-          showBanner("colorStatusBanner", "error", "Network error verifying PIN.");
-        }
-        return;
-      }
-
-      if (enteredPin !== userPins[user]) {
-        showBanner("colorStatusBanner", "error", "Incorrect Color PIN for " + user + ".");
-        return;
-      }
-
-      userColors[user] = pickedColor;
-      safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
-      document.getElementById("verifyPinInput").value = "";
-      renderBoard();
-      showBanner("colorStatusBanner", "success", "Bubble color updated for " + user + "!");
-    }
-
-    async function requestPinReset() {
-      const user = document.getElementById("colorUserSelect").value;
-      const baseHref = window.location.href.split("?")[0].split("#")[0];
-
-      showBanner("colorStatusBanner", "info", "Dad has been contacted with the link to reset your pin 😊");
-
-      if (hasBackend()) {
-        try {
-          await callBackendPost({
-            action: "requestPinReset",
-            user: user,
-            baseUrl: baseHref
-          });
-        } catch (err) {
-          // Keep confirmation banner visible
-        }
-        return;
-      }
-
-      const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      resetTokens[user] = token;
-      safeSaveJSON(STORAGE_KEYS.RESETS, resetTokens);
+      showBanner("colorStatusBanner", "success", "Bubble color updated for " + currentUser + "!");
     }
 
     // ===================== DAD'S ADMIN PIN RESET PORTAL =====================
@@ -1175,10 +1471,13 @@
           const card = document.getElementById("adminResetCard");
           card.style.display = "block";
           document.getElementById("adminResetDesc").textContent =
-            "PIN reset requested for " + requestedUser + ". Enter a new Color PIN below.";
+            "PIN reset requested for " + requestedUser + ". Enter a new 4–6 digit numeric PIN below.";
           clearBanner("adminResetStatus");
+          showAuthView("none");
+          return true;
         }
       }
+      return false;
     }
 
     async function saveAdminPinReset() {
@@ -1186,8 +1485,8 @@
       const pin1 = document.getElementById("adminResetNewPin").value.trim();
       const pin2 = document.getElementById("adminResetConfirmPin").value.trim();
 
-      if (pin1.length < 4) {
-        showBanner("adminResetStatus", "error", "Please enter a new PIN of at least 4 characters.");
+      if (!isValidPinFormat(pin1)) {
+        showBanner("adminResetStatus", "error", "PIN must be 4 to 6 numbers.");
         return;
       }
       if (pin1 !== pin2) {
@@ -1207,9 +1506,7 @@
           if (data && data.ok) {
             document.getElementById("adminResetNewPin").value = "";
             document.getElementById("adminResetConfirmPin").value = "";
-            applyBackendState(data);
-            onColorUserChange();
-            showBanner("adminResetStatus", "success", "New Color PIN saved for " + adminResetTargetUser + "!");
+            showBanner("adminResetStatus", "success", "New PIN saved for " + adminResetTargetUser + "!");
             return;
           }
           showBanner("adminResetStatus", "error", (data && data.error) || "Could not reset PIN.");
@@ -1220,54 +1517,55 @@
       }
 
       userPins[adminResetTargetUser] = pin1;
-      userHasPin[adminResetTargetUser] = true;
       delete resetTokens[adminResetTargetUser];
       safeSaveJSON(STORAGE_KEYS.PINS, userPins);
       safeSaveJSON(STORAGE_KEYS.RESETS, resetTokens);
 
       document.getElementById("adminResetNewPin").value = "";
       document.getElementById("adminResetConfirmPin").value = "";
-      showBanner("adminResetStatus", "success", "New Color PIN saved for " + adminResetTargetUser + "!");
-      onColorUserChange();
+      showBanner("adminResetStatus", "success", "New PIN saved for " + adminResetTargetUser + "!");
     }
 
     function closeAdminReset() {
       document.getElementById("adminResetCard").style.display = "none";
       adminResetTargetUser = null;
+      adminResetToken = null;
       try {
         const cleanUrl = window.location.href.split("?")[0];
         window.history.replaceState({}, document.title, cleanUrl);
       } catch (err) {
         // Ignore history restrictions
       }
+      const savedUser = loadValidSession();
+      if (savedUser) {
+        enterDashboardAs(savedUser);
+      } else {
+        showAuthView("login");
+      }
     }
 
     // ===================== INITIALIZATION =====================
-    function populateUserDropdowns() {
-      const boardSelect = document.getElementById("boardUserSelect");
-      const colorSelect = document.getElementById("colorUserSelect");
-
+    function populateUserDropdown() {
+      const loginSelect = document.getElementById("loginUserSelect");
       FAMILY_USERS.forEach(name => {
-        const opt1 = document.createElement("option");
-        opt1.value = name;
-        opt1.textContent = name;
-        boardSelect.appendChild(opt1);
-
-        const opt2 = document.createElement("option");
-        opt2.value = name;
-        opt2.textContent = name;
-        colorSelect.appendChild(opt2);
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        loginSelect.appendChild(opt);
       });
     }
 
-    populateUserDropdowns();
+    populateUserDropdown();
     runBmonianEncode();
-    onColorUserChange();
-    renderBoard();
-    checkAdminResetRoute();
-    syncFromBackend();
-    if (hasBackend()) {
-      setInterval(syncFromBackend, 10000);
+
+    const isResetView = checkAdminResetRoute();
+    if (!isResetView) {
+      const savedUser = loadValidSession();
+      if (savedUser) {
+        enterDashboardAs(savedUser);
+      } else {
+        showAuthView("login");
+      }
     }
   </script>
 </body>
