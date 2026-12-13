@@ -535,7 +535,7 @@
       <div class="card-label">Family Login</div>
       <div class="auth-title">Welcome Back!</div>
       <p class="auth-desc">
-        Select your name and enter your 4–6 digit PIN to access the message board.
+        Select your name and enter your 4–6 digit PIN to access the message board. (First-time default PIN: <strong>543210</strong>)
       </p>
 
       <form id="loginForm" autocomplete="on" onsubmit="handleLoginSubmit(event)">
@@ -658,7 +658,7 @@
           <div class="card-label">BMOnian Translator (Badlands)</div>
           <div>
             <label class="field-label" for="bmoPlainIn">Text Entry Window</label>
-            <input type="text" id="bmoPlainIn" value="Language of BMO" placeholder="Type text for BMO..." onkeydown="if(event.key==='Enter') runBmonianEncode()">
+            <input type="text" id="bmoPlainIn" value="THINK FAST BMO" placeholder="Type text for BMO..." onkeydown="if(event.key==='Enter') runBmonianEncode()">
             <div style="margin-top:8px;">
               <label class="field-label" for="bmoStyle">Output Style</label>
               <select id="bmoStyle" onchange="runBmonianEncode()">
@@ -695,7 +695,7 @@
         <div class="color-controls">
           <label class="field-label" for="colorPickerInput">Choose Bubble Color</label>
           <div class="color-picker-row">
-            <input type="color" id="colorPickerInput" oninput="onColorInputPreview()" />
+            <input type="color" id="colorPickerInput" oninput="colorPickerDirty=true; onColorInputPreview()" />
             <span id="colorPreviewPill" class="preview-pill">Preview Bubble</span>
           </div>
           <div id="swatchRow" class="swatch-row"></div>
@@ -713,7 +713,7 @@
   <script>
     // ===================== GOOGLE APPS SCRIPT BACKEND =====================
     // Paste your deployed Google Apps Script Web App URL between the quotes below:
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztrmgyT35CtdngBdNxbVUTYrn5LQhC-pe9nywfRgq4UHJ8lweMMclZWkryrLhz3yoRkA/exec";
+    const APPS_SCRIPT_URL = "";
 
     // ===================== FAMILY USERS, DEFAULTS & SESSION =====================
     const FAMILY_USERS = ["Evan", "Emily", "Abby", "Mom", "Dad", "Grandpa"];
@@ -773,10 +773,14 @@
     });
     let resetTokens = safeLoadJSON(STORAGE_KEYS.RESETS, {});
 
+    const MAX_BOARD_MESSAGES = 150;
     let currentUser = null;
     let pendingFirstTimeUser = null;
     let pendingFirstTimeCurrentPin = null;
     let syncIntervalId = null;
+    let colorPickerDirty = false;
+    let initialBackendSyncPending = hasBackend();
+    let hasDoneInitialScroll = false;
 
     function hasBackend() {
       return Boolean(APPS_SCRIPT_URL && APPS_SCRIPT_URL.trim().startsWith("https://"));
@@ -801,15 +805,22 @@
 
     function applyBackendState(data) {
       if (!data || !data.ok) return;
+      initialBackendSyncPending = false;
       if (Array.isArray(data.messages)) {
-        boardMessages = data.messages;
+        boardMessages = data.messages.slice(-MAX_BOARD_MESSAGES);
+        safeSaveJSON(STORAGE_KEYS.MESSAGES, boardMessages);
       }
       if (data.colors && typeof data.colors === "object") {
         userColors = Object.assign({}, DEFAULT_COLORS, data.colors);
+        safeSaveJSON(STORAGE_KEYS.COLORS, userColors);
       }
       if (currentUser) {
         renderBoard();
         updateHeaderUserUI();
+        if (!colorPickerDirty) {
+          const savedColor = userColors[currentUser] || DEFAULT_COLORS[currentUser] || "#2563eb";
+          document.getElementById("colorPickerInput").value = savedColor;
+        }
         onColorInputPreview();
       }
     }
@@ -817,7 +828,8 @@
     async function syncFromBackend() {
       const badge = document.getElementById("sync-status");
       if (!hasBackend()) {
-        badge.textContent = "2026 Made by Dad";
+        initialBackendSyncPending = false;
+        badge.textContent = "Local Preview Mode";
         return;
       }
       try {
@@ -826,10 +838,13 @@
           applyBackendState(data);
           badge.textContent = "Synced • " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         } else {
+          initialBackendSyncPending = false;
           badge.textContent = "Sync error";
         }
       } catch (err) {
+        initialBackendSyncPending = false;
         badge.textContent = "Offline / retrying...";
+        if (currentUser) renderBoard();
       }
     }
 
@@ -930,6 +945,8 @@
 
     function enterDashboardAs(user) {
       currentUser = user;
+      colorPickerDirty = false;
+      hasDoneInitialScroll = false;
       saveSession(user);
       showAuthView("dashboard");
       updateHeaderUserUI();
@@ -939,7 +956,7 @@
       onColorInputPreview();
       clearBanner("colorStatusBanner");
       clearBanner("boardStatus");
-      renderBoard();
+      renderBoard(true);
       syncFromBackend();
 
       if (!syncIntervalId && hasBackend()) {
@@ -1283,19 +1300,23 @@
       }
     }
 
-    function renderBoard() {
+    function renderBoard(forceScrollBottom) {
       const feedEl = document.getElementById("boardFeed");
+      const wasNearBottom = (feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight) < 60;
       feedEl.innerHTML = "";
 
       if (boardMessages.length === 0) {
         const empty = document.createElement("div");
         empty.className = "board-empty";
-        empty.textContent = "No messages yet. Post the first message below!";
+        empty.textContent = initialBackendSyncPending
+          ? "Loading messages..."
+          : "No messages yet. Post the first message below!";
         feedEl.appendChild(empty);
         return;
       }
 
-      boardMessages.forEach(item => {
+      const visibleMessages = boardMessages.slice(-MAX_BOARD_MESSAGES);
+      visibleMessages.forEach(item => {
         const wrap = document.createElement("div");
         wrap.className = "bubble-wrap" + (item.author === currentUser ? " is-self" : "");
 
@@ -1344,7 +1365,10 @@
         feedEl.appendChild(wrap);
       });
 
-      feedEl.scrollTop = feedEl.scrollHeight;
+      if (forceScrollBottom || !hasDoneInitialScroll || wasNearBottom) {
+        feedEl.scrollTop = feedEl.scrollHeight;
+        hasDoneInitialScroll = true;
+      }
     }
 
     function handleBoardKeydown(event) {
@@ -1375,6 +1399,7 @@
             inputEl.value = "";
             clearBanner("boardStatus");
             applyBackendState(data);
+            renderBoard(true);
             return;
           }
           showBanner("boardStatus", "error", (data && data.error) || "Could not post message.");
@@ -1390,11 +1415,12 @@
         text: text,
         createdAt: new Date().toISOString()
       });
+      boardMessages = boardMessages.slice(-MAX_BOARD_MESSAGES);
       safeSaveJSON(STORAGE_KEYS.MESSAGES, boardMessages);
 
       inputEl.value = "";
       clearBanner("boardStatus");
-      renderBoard();
+      renderBoard(true);
     }
 
     // ===================== SELECT YOUR COLOR (NO PIN NEEDED WHEN LOGGED IN) =====================
@@ -1409,6 +1435,7 @@
         btn.title = hex;
         btn.setAttribute("aria-label", "Choose color " + hex);
         btn.addEventListener("click", () => {
+          colorPickerDirty = true;
           document.getElementById("colorPickerInput").value = hex;
           onColorInputPreview();
         });
@@ -1429,6 +1456,7 @@
     async function saveUserColor() {
       if (!currentUser) return;
       const pickedColor = document.getElementById("colorPickerInput").value;
+      colorPickerDirty = false;
 
       if (hasBackend()) {
         showBanner("colorStatusBanner", "info", "Saving color...");
