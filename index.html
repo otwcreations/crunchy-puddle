@@ -2314,7 +2314,7 @@
           delBtn.className = "delete-mini-btn";
           delBtn.textContent = "Delete";
           delBtn.title = "Delete your message";
-          delBtn.addEventListener("click", () => deleteBoardMessage(item.id));
+          delBtn.addEventListener("click", () => deleteBoardMessage(item));
           bubbleRow.appendChild(delBtn);
         }
 
@@ -2378,14 +2378,20 @@
       renderBoard(true);
     }
 
-    async function deleteBoardMessage(messageId) {
+    async function deleteBoardMessage(item) {
+      const messageId = item && item.id ? item.id : item;
       if (!currentUser || !messageId) return;
       if (!confirm("Delete this message?")) return;
 
       if (hasBackend()) {
         showBanner("boardStatus", "info", "Deleting message...");
         try {
-          const data = await callBackendPost({ action: "deleteMessage", id: messageId, author: currentUser });
+          const data = await callBackendPost({
+            action: "deleteMessage",
+            id: messageId,
+            author: currentUser,
+            text: item && item.text ? item.text : ""
+          });
           if (data && data.ok) {
             clearBanner("boardStatus");
             applyBackendState(data);
@@ -3043,7 +3049,7 @@
           delDreamBtn.className = "delete-mini-btn";
           delDreamBtn.textContent = "Delete";
           delDreamBtn.title = "Delete your dream";
-          delDreamBtn.addEventListener("click", () => deleteDream(dream.id));
+          delDreamBtn.addEventListener("click", () => deleteDream(dream));
           authorRow.appendChild(delDreamBtn);
         }
 
@@ -3059,14 +3065,20 @@
       });
     }
 
-    async function deleteDream(dreamId) {
+    async function deleteDream(dream) {
+      const dreamId = dream && dream.id ? dream.id : dream;
       if (!currentUser || !dreamId) return;
       if (!confirm("Delete this dream from the wall?")) return;
 
       if (hasBackend()) {
         showBanner("dreamStatusBanner", "info", "Deleting dream...");
         try {
-          const data = await callBackendPost({ action: "deleteDream", id: dreamId, author: currentUser });
+          const data = await callBackendPost({
+            action: "deleteDream",
+            id: dreamId,
+            author: currentUser,
+            text: dream && dream.text ? dream.text : ""
+          });
           if (data && data.ok) {
             applyBackendState(data);
             renderDreams();
